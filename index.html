@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pengadaan Praktis — BAST & Berkas Tagihan</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,Arial' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3EPP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/pizzip@3.1.7/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.44.2/build/docxtemplater.js"></script>
@@ -58,6 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <div><b id="saveInfo" class="note">Tersimpan otomatis di browser</b></div>
 <div class="flex">
 <button class="btn sm" onclick="loadExample()">Contoh (PT Verdeq)</button>
+<button class="btn sm" onclick="openMasterPejabat()">👥 Kelola Master Pejabat</button>
 <button class="btn sm" onclick="clearAll()">Kosongkan</button>
 <label class="btn sm p" style="margin:0">📥 Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label>
 <label class="btn sm" style="margin:0">📥 Impor Word/Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label>
@@ -65,7 +66,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 
 <h2>1. Kontrak / SPK</h2><div class="grid" id="f-kontrak"></div>
 <h2>2. Penyedia / Rekanan &amp; Rekening</h2><div class="grid" id="f-rekanan"></div>
-<h2>3. Pejabat</h2><div class="grid" id="f-pejabat"></div>
+<h2>3. Pejabat (Pilih dari Master / Droplist)</h2><div class="grid" id="f-pejabat"></div>
 <h2>4. Anggaran</h2><div class="grid" id="f-anggaran"></div>
 <h2>5. Nomor &amp; Tanggal Setiap Dokumen</h2><div id="f-nomor"></div>
 <h2>6. Rincian Barang / Pekerjaan</h2>
@@ -112,13 +113,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <section id="panel-help" class="hidden">
 <h2>Cara Pakai</h2>
 <ol style="font-size:14px;line-height:2">
-<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK, penyedia, pejabat, anggaran, nomor tiap dokumen, rincian barang. Terbilang rupiah &amp; tanggal otomatis dihitung.</li>
-<li>Atau klik <b>📥 Impor Excel</b> untuk membaca <i>Ringkasan Kontrak.xlsx</i>, atau <b>📥 Impor Word</b> untuk menebak isian dari dokumen lama — selalu periksa hasilnya.</li>
-<li>Buka tab <b>Dokumen &amp; Cetak</b>, pilih berkas, lihat preview persis seperti template Dinas (BA Riksa + Lampiran, Penyelesaian, BAST Rekanan→PPK, BAST PPK→PA, BA Pembayaran, Surat Pencairan, Kwitansi, DPP Pajak, Permohonan PT, Pernyataan Rekening, Faktur, Surat Pengantar, Ringkasan Kontrak).</li>
-<li><b>Cetak/PDF</b> lewat dialog cetak browser, atau <b>Word (.doc)</b> untuk diedit. <b>Cetak Semua</b> mencetak satu paket penuh.</li>
-<li>Punya format Word resmi sendiri? Pakai tab <b>Template Resmi DOCX</b> agar format aslinya 100% utuh.</li>
-<li>Buat banyak <b>Proyek</b> (satu proyek = satu kontrak). Data tersimpan otomatis; gunakan <b>Ekspor JSON</b> sebagai cadangan/pindah perangkat.</li></ol>
-<p class="note">Semua pemrosesan di browser — data tidak dikirim ke server. Perlu internet saat pertama dibuka untuk memuat pustaka impor/template.</p>
+<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK, penyedia, pejabat (tinggal pilih droplist Master Pejabat), anggaran, nomor tiap dokumen, rincian barang.</li>
+<li>Atau klik <b>📥 Impor Excel</b> untuk membaca <i>Ringkasan Kontrak.xlsx</i>, atau <b>📥 Impor Word</b> untuk menebak isian dari dokumen lama.</li>
+<li>Buka tab <b>Dokumen &amp; Cetak</b>, pilih berkas, lihat preview persis seperti format Dinas.</li>
+<li>Gunakan tombol <b>Kelola Master Pejabat</b> di atas form untuk menambah/mengubah daftar pejabat yang sering bertugas di kantor.</li></ol>
+<p class="note">Semua pemrosesan di browser — data tidak dikirim ke server.</p>
 </section>
 </main>
 <div id="printArea"></div>
@@ -134,20 +133,27 @@ function terbilang(n){n=Math.floor(Math.abs(+n||0));if(n<12)return SATU[n];if(n<
 const terbilangRp=n=>terbilang(n)+' Rupiah';
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-function dObj(s){if(!s)return null;const p=String(s).split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null}
+const dObj=s=>{if(!s)return null;const p=String(s).split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null};
 const fmtTgl=s=>{const d=dObj(s);return d?`${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`:''};
 const fmtTglSingkat=s=>{const d=dObj(s);return d?`${String(d.getDate()).padStart(2,'0')} ${BULAN[d.getMonth()]} ${d.getFullYear()}`:''};
 const hariTgl=s=>{const d=dObj(s);return d?HARI[d.getDay()]:''};
 const tglTerbilang=s=>{const d=dObj(s);if(!d)return'';return `${terbilang(d.getDate())} ${BULAN[d.getMonth()]} ${terbilang(d.getFullYear())}`.replace('Satu Dua','Dua')};
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-/* tanggal dalam format "(28-12-2026)" */
 const tglAngka=s=>{const d=dObj(s);return d?`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`:''};
+
+/* ================= MASTER PEJABAT DEFAULT ================= */
+const DEFAULT_PEJABAT=[
+ {nama:'Andy Christian Adinata, S. Farm', nip:'198904262015031006', jabatan:'PPK'},
+ {nama:'dr. Vivin Ovita, MM', nip:'197912122010012005', jabatan:'PPTK'},
+ {nama:'Haryono, S. H., MM', nip:'197008081993031006', jabatan:'Plt. Kepala Dinas Kesehatan / PA'},
+ {nama:'Resti Pratiwi, S. Kom', nip:'199703202020122016', jabatan:'Bendahara Pengeluaran'}
+];
 
 /* ================= FIELD DEFINISI ================= */
 const FIELDS={
 kontrak:[['uraianPekerjaan','Uraian Pekerjaan','text',2],['noSpk','Nomor SPK'],['tanggalSpk','Tanggal SPK','date'],['tempatSpk','Tempat SPK (kota)'],['locSth','Lokasi Serah Terima'],['tglSelesai','Tanggal Penyelesaian / Serah Terima','date'],['persen','Progres Fisik (%)'],['jangkaWaktu','Jangka Waktu Pelaksanaan']],
 rekanan:[['namaPenyedia','Nama Penyedia / Perusahaan'],['pimpinan','Nama Pimpinan / Direktur'],['jabatanPenyedia','Jabatan Pimpinan'],['alamatPenyedia','Alamat Penyedia','text',2],['kotaPenyedia','Kota Penyedia'],['noRekening','Nomor Rekening'],['namaBank','Bank & Cabang'],['atasNamaRek','Atas Nama Rekening'],['telepon','Telepon / WA'],['email','Email']],
-pejabat:[['namaPpk','Nama PPK'],['nipPpk','NIP PPK'],['namaPptk','Nama PPTK'],['nipPptk','NIP PPTK'],['namaPa','Nama Kepala Dinas / PA'],['nipPa','NIP PA'],['jabatanPa','Jabatan PA'],['namaBendahara','Nama Bendahara Pengeluaran'],['nipBendahara','NIP Bendahara'],['instansi','Instansi'],['kabupaten','Kabupaten'],['kota','Kota (tempat dokumen)']],
+pejabat:[['namaPpk','Nama PPK','select-ppk'],['nipPpk','NIP PPK'],['namaPptk','Nama PPTK','select-pptk'],['nipPptk','NIP PPTK'],['namaPa','Nama Kepala Dinas / PA','select-pa'],['nipPa','NIP PA'],['jabatanPa','Jabatan PA'],['namaBendahara','Nama Bendahara Pengeluaran','select-bendahara'],['nipBendahara','NIP Bendahara'],['instansi','Instansi'],['kabupaten','Kabupaten'],['kota','Kota (tempat dokumen)']],
 anggaran:[['program','Program','text',2],['kegiatan','Kegiatan','text',2],['subKegiatan','Kode Sub Kegiatan'],['subKegiatanUraian','Uraian Sub Kegiatan'],['kodeRekening','Kode Rekening'],['sumberDana','Sumber Dana'],['noDpa','Nomor & Tgl DPA/DPPA'],['tahunAnggaran','Tahun Anggaran'],['nilaiKontrak','Nilai Kontrak (Rp)'],['caraBayar','Cara Pembayaran']],
 pajak:[['jenisPPh','Jenis PPh','select'],['tarifPPh','Tarif PPh (%)'],['tarifPPN','Tarif PPN pada DPP (%)'],['bagiDpp','Pembagi DPP (100/111)'],['faktorDppNilaiLain','Faktur DPP Nilai Lain (11/12)']],
 };
@@ -171,17 +177,18 @@ program:'Program Pemenuhan Upaya Kesehatan Perorangan dan Upaya Kesehatan Masyar
 jenisPPh:'PPh 22',tarifPPh:'2',tarifPPN:'12',bagiDpp:'111',faktorDppNilaiLain:'11/12',
 noRiksa:'440/7633/BA-RIKSA/DINKES-1/2026',noPenyelesaian:'440/7634/BA-PENY/DINKES-1/2026',noBast1:'440/7635/BA-STHP/DINKES-1/2026',noBast2:'440/7636/BA-STHP/PPK-PA/DINKES-1/2026',noBayar:'440/        /BA-BAYAR/DINKES-1/2026',noPencairan:'440/7675/DINKES-1/2026',noPermohonanPT:'',
 tglRiksa:'2026-12-28',tglSerah:'2026-12-28',tglBayar:'2026-12-28',tglPencairan:'2026-12-29',tglPermohonan:'2026-12-28',
-items:[{nama:'Buku Final Dokumen Pertek Air Limbah',qty:'10',satuan:'Buku',harga:'',catatan:'Sudah dilakukan pemeriksaan'},{nama:'Cetak Kerja Gambar Jaringan dan IPAL',qty:'6',satuan:'Buku',harga:'',catatan:''},{nama:'Unit media berkas teknis elektronik',qty:'6',satuan:'Unit',harga:'',catatan:''}]};
+items:[{nama:'Buku Final Dokumen Pertek Air Limbah',qty:'10',satuan:'Buku',harga:'',catatan:'Sudah dilakukan pemeriksaan'},{nama:'Cetak Kerja Gambar Jaringan dan IPAL',qty:'6',satuan:'Buku',catatan:''},{nama:'Unit media berkas teknis elektronik',qty:'6',satuan:'Unit',catatan:''}]};
 
 /* ================= STATE ================= */
-let store=JSON.parse(localStorage.getItem('pengadaanStore')||'null')||{active:0,projects:[{name:'Pertek Air Limbah — Verdeq',data:JSON.parse(JSON.stringify(DEFAULT))}]};
+let store=JSON.parse(localStorage.getItem('pengadaanStore')||'null')||{active:0,projects:[{name:'Pertek Air Limbah — Verdeq',data:JSON.parse(JSON.stringify(DEFAULT))}],masterPejabat:DEFAULT_PEJABAT};
+if(!store.masterPejabat)store.masterPejabat=DEFAULT_PEJABAT;
 let D=()=>store.projects[store.active].data;
 function save(){localStorage.setItem('pengadaanStore',JSON.stringify(store));$('saveInfo').textContent='💾 Tersimpan otomatis — '+new Date().toLocaleTimeString('id-ID')}
 function switchProj(i){store.active=+i;buildAll();save()}
 function newProj(){const n=prompt('Nama proyek (satu kontrak):','Proyek Baru');if(!n)return;store.projects.push({name:n,data:{...DEFAULT,items:[]}});store.active=store.projects.length-1;buildAll();save()}
 function delProj(){if(store.projects.length<2)return alert('Minimal satu proyek.');if(!confirm('Hapus proyek ini?'))return;store.projects.splice(store.active,1);store.active=0;buildAll();save()}
 function exportJSON(){dl(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),'backup-pengadaan.json')}
-function importJSON(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{store=JSON.parse(t);buildAll();save();alert('Impor berhasil')}catch(x){alert('File JSON tidak valid')}})}
+function importJSON(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{store=JSON.parse(t);if(!store.masterPejabat)store.masterPejabat=DEFAULT_PEJABAT;buildAll();save();alert('Impor berhasil')}catch(x){alert('File JSON tidak valid')}})}
 function loadExample(){if(confirm('Memuat data contoh PT Verdeq? Data proyek aktif ditimpa.')){store.projects[store.active].data=JSON.parse(JSON.stringify(DEFAULT));buildAll();save()}}
 function clearAll(){if(confirm('Kosongkan semua isian proyek aktif?')){store.projects[store.active].data={jenisPPh:'PPh 23',tarifPPh:'2',tarifPPN:'12',bagiDpp:'111',faktorDppNilaiLain:'11/12',persen:'100',items:[]};buildAll();save()}}
 
@@ -191,22 +198,40 @@ function fieldInput(name,label,type,span){
  let inp;
  if(type==='date')inp=`<input type="date" data-f="${name}" value="${esc(v)}">`;
  else if(type==='select')inp=`<select data-f="${name}"><option ${v==='PPh 22'?'selected':''}>PPh 22</option><option ${v==='PPh 23'?'selected':''}>PPh 23</option><option ${v==='PPh 21'?'selected':''}>PPh 21</option></select>`;
+ else if(type&&type.startsWith('select-')){
+  const role=type.replace('select-','');
+  let opts=`<option value="">-- Pilih Pejabat --</option>`;
+  store.masterPejabat.forEach(m=>{opts+=`<option value="${esc(m.nama)}" ${v===m.nama?'selected':''}>${esc(m.nama)} (${esc(m.jabatan)})</option>`});
+  inp=`<select data-f-pejabat="${role}" onchange="onSelectPejabat('${role}',this.value)">${opts}</select>`;
+ }
  else inp=`<input data-f="${name}" value="${esc(v)}" ${name==='nilaiKontrak'?'inputmode="numeric"':''}>`;
  return `<div${span?` style="grid-column:span ${span}"`:''}><label>${label}</label>${inp}</div>`;
 }
+
+function onSelectPejabat(role,val){
+ const d=D();
+ const found=store.masterPejabat.find(m=>m.nama===val);
+ if(role==='ppk'){d.namaPpk=val;if(found)d.nipPpk=found.nip}
+ else if(role==='pptk'){d.namaPptk=val;if(found)d.nipPptk=found.nip}
+ else if(role==='pa'){d.namaPa=val;if(found)d.nipPa=found.nip}
+ else if(role==='bendahara'){d.namaBendahara=val;if(found)d.nipBendahara=found.nip}
+ save();buildForms();
+}
+
 function buildForms(){
  for(const sec of ['kontrak','rekanan','pejabat','anggaran','pajak'])
-  $('f-'+sec).innerHTML=FIELDS[sec].map(f=>fieldInput(f[0],f[1],f[2]==='date'?'date':f[2]==='select'?'select':'text',f[3])).join('');
+  $('f-'+sec).innerHTML=FIELDS[sec].map(f=>fieldInput(f[0],f[1],f[2],f[3])).join('');
  $('f-nomor').innerHTML='<div class="grid">'+
   Object.keys(DOCNUM_LABEL).map(k=>fieldInput(DOCNUM[k],DOCNUM_LABEL[k])+'').join('')+
   Object.keys(DOCDATE_LABEL).map(k=>fieldInput(DOCDATE[k]||'tglSerah',DOCDATE_LABEL[k],'date')).join('')+'</div>';
  document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{
   D()[el.dataset.f]=el.value;save();recalc();renderChecklist();
-  if(el.dataset.f==='nilaiKontrak')el.value=el.value.replace(/[^\d]/g,'')?rp(el.value.replace(/[^\d]/g,''))==el.value?el.value:el.value:el.value;
+  if(el.dataset.f==='nilaiKontrak')el.value=el.value.replace(/[^\d]/g, '')?rp(el.value.replace(/[^\d]/g,''))==el.value?el.value:el.value:el.value;
  }));
  document.querySelector('[data-f="nilaiKontrak"]')?.addEventListener('blur',e=>{e.target.value=rp(num(e.target.value))});
  renderItems();recalc();
 }
+
 function renderItems(){
  const tb=$('itemsBody');tb.innerHTML='';
  (D().items||[]).forEach((it,i)=>{
@@ -226,6 +251,26 @@ function updItem(i,k,v){D().items[i][k]=v;save();recalc();if(k==='qty'||k==='har
 function renderItemsKeepFocus(i,k){const pos=k==='qty'?2:4;const el=$('itemsBody').rows[i]?.cells[pos]?.querySelector('input');const val=el?.value;const p=el?.selectionStart;renderItems();const el2=$('itemsBody').rows[i]?.cells[pos]?.querySelector('input');if(el2){el2.focus();try{el2.setSelectionRange(p,p)}catch(e){}}}
 function addItem(){D().items.push({nama:'',qty:'1',satuan:'Unit',harga:'',catatan:''});save();renderItems()}
 function delItem(i){D().items.splice(i,1);save();renderItems();recalc()}
+
+/* ================= MASTER PEJABAT MODAL / PROMPT ================= */
+function openMasterPejabat(){
+ let listTxt=store.masterPejabat.map((m,i)=>`${i+1}. Nama: ${m.nama} | NIP: ${m.nip} | Jabatan: ${m.jabatan}`).join('\n');
+ const aksi=prompt('=== KELOLA MASTER PEJABAT ===\nDaftar saat ini:\n\n'+listTxt+'\n\nKetik:\n- "tambah" untuk menambah pejabat baru\n- nomor urut (misal "1") untuk menghapus pejabat tersebut');
+ if(!aksi)return;
+ if(aksi.toLowerCase().trim()==='tambah'){
+  const nama=prompt('Nama lengkap & gelar:');if(!nama)return;
+  const nip=prompt('NIP:','')||'';
+  const jabatan=prompt('Jabatan/Peran (misal PPK, PPTK, PA, Bendahara):','')||'';
+  store.masterPejabat.push({nama,nip,jabatan});save();buildForms();alert('Pejabat berhasil ditambahkan.');
+ }else{
+  const idx=+aksi-1;
+  if(!isNaN(idx)&&idx>=0&&idx<store.masterPejabat.length){
+   if(confirm(`Hapus pejabat "${store.masterPejabat[idx].nama}" dari master?`)){
+    store.masterPejabat.splice(idx,1);save();buildForms();alert('Pejabat dihapus.');
+   }
+  }else if(aksi){alert('Perintah tidak dikenali.')}
+ }
+}
 
 /* ================= HITUNG ================= */
 function pajak(){
@@ -263,7 +308,6 @@ const itemsTable=(d,head2)=>{const rows=(d.items||[]).map((it,i)=>`<tr><td class
  return `<table><tr><th class="ctr" style="width:8%">No</th><th>${head2?'Nama Produk':'Jenis Barang'}</th><th class="ctr" style="width:12%">Qtt</th>${head2?'<th style="width:14%">Satuan</th><th style="width:28%">Catatan</th>':''}</tr>${rows}</table>`};
 const dasarSPK=d=>`Surat Perjanjian Kerja (SPK) Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))} tentang ${esc(d.uraianPekerjaan)}.`;
 const introTgl=(d,tgl)=>`Pada hari ini ${esc(hariTgl(tgl))}, tanggal ${esc(cap(tglTerbilang(tgl)))} (${esc(tglAngka(tgl))}),`;
-const tandaTanganBawah=(d,kiri,kanan)=>`<div class="ttd">${kiri||''}${kanan||''}</div>`;
 
 /* ================= DOKUMEN ================= */
 function docHTML(key){
@@ -479,7 +523,7 @@ async function importExcel(e){
   const wb=XLSX.read(await f.arrayBuffer());
   const ws=wb.Sheets[wb.SheetNames[0]];
   const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).map(r=>r.map(c=>String(c).trim()));
-  const flat=rows.flat();const d=D();let found=0;
+  const d=D();let found=0;
   const pick=(keys)=>{for(let i=0;i<rows.length;i++){const cell=rows[i].join(' ').toLowerCase();if(keys.some(k=>cell.includes(k))){const vals=rows[i].filter(Boolean);const v=vals[vals.length-1];if(v&&v.length>2)return v}}return''};
   const set=(field,val)=>{if(val){d[field]=val;found++}};
   set('noDpa',pick(['dpa','dppa']));set('subKegiatan',pick(['kode kegiatan','sub kegiatan']));
@@ -496,7 +540,7 @@ async function importExcel(e){
   set('jangkaWaktu',pick(['jangka waktu pelaksanaan']));
   const nm=num(d.nilaiKontrak);if(!nm)d.nilaiKontrak='';
   buildAll();save();alert(`Impor Excel selesai (${found} field terbaca). Periksa kembali isian di Form Data.`);
- }catch(err){alert('Gagal membaca Excel: '+err.message+'\nPastikan pustaka SheetJS termuat (periksa koneksi internet).')}
+ }catch(err){alert('Gagal membaca Excel: '+err.message)}
  e.target.value='';
 }
 
@@ -509,8 +553,6 @@ async function importWord(e){
   const d=D();let found=0;const grab=re=>{const m=text.match(re);return m?m[1].trim():''};
   const set=(k,v)=>{if(v){d[k]=v;found++}};
   set('noSpk',grab(/SPK\)?\s*Nomor\s*:\s*(.+)/i));set('namaPenyedia',grab(/(?:Direktur|Pimpinan)\s+(PT\.?\s+[A-Z][A-Z0-9&.\s]+)/i));
-  set('namaPpk',grab(/Pejabat Pembuat Komitmen \(PPK\)\s*\n?\s*([A-Z][^\n]{3,50})/i)||grab(/Nama\s*:\s*([A-Z][^\n]{3,50})/i));
-  set('noRiksa',grab(/BA-RIKSA[^\n]*/i)?text.match(/Nomor\s*:\s*([^\n]*BA-RIKSA[^\n]*)/i)?.[1]||'':'');
   set('nilaiKontrak',text.match(/Rp\.?\s*([\d.]+)/i)?.[1].replace(/\./g,''));
   if(found){buildAll();save();alert(`Word/Teks terbaca (${found} tebakan). Koreksi di Form Data sebelum mencetak.`)}
   else alert('Tidak ada field yang dikenali dari file ini.');
@@ -536,7 +578,7 @@ function fillTemplate(){
   const doc=new docxtemplater(zip,{paragraphLoop:true,linebreaks:true});
   doc.render(placeholderData());
   dl(doc.getZip().generate({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),'Dokumen Terisi.docx');
- }catch(err){alert('Gagal mengisi template. Pastikan placeholder benar (contoh: {namaPenyedia}) dan loop tabel memakai {#items}...{/items}.\nDetail: '+err.message)}
+ }catch(err){alert('Gagal mengisi template. Detail: '+err.message)}
 }
 function downloadPlaceholderList(){
  const keys=Object.keys(placeholderData()).filter(k=>k!=='items');
