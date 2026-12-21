@@ -8,6 +8,7 @@
 <script src="https://unpkg.com/pizzip@3.1.7/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.44.2/build/docxtemplater.js"></script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>:root{--ink:#182b3c;--muted:#54687a;--line:#e8edf1;--paper:#fff;--bg:#f6f8fa;--teal:#087f78;--teal2:#e9f5f3;--nav:#173447}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px 'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -164,7 +165,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
   <div class="page hidden" id="page-kontrak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Kontrak / SPK</h1><p>Informasi dasar surat perjanjian kerja dan pelaksanaan pekerjaan.</p></div><div class="panel"><div class="grid" id="f-kontrak"></div></div></div>
   <div class="page hidden" id="page-rekanan"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Penyedia &amp; Rekening</h1><p>Pilih penyedia dari database atau isi manual.</p></div><div class="panel"><div class="grid" id="f-rekanan"></div></div><div class="panel"><div class="panel-head"><h2>Impor Data</h2></div><div class="row-actions"><label class="btn sm" style="margin:0">Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label><label class="btn sm" style="margin:0">Impor Word / Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label><button class="btn sm" onclick="goPage('dbPen')">Kelola Data Penyedia</button></div></div></div>
   <div class="page hidden" id="page-pejabat"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pejabat Penandatangan</h1><p>Pilih pejabat dari database; NIP terisi otomatis.</p></div><div class="panel"><div class="grid" id="f-pejabat"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><button class="btn sm" onclick="goPage('dbPeg')">Kelola Data Pejabat</button></div></div></div>
-  <div class="page hidden" id="page-anggaran"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Anggaran</h1><p>Program, kegiatan, DPA, dan nilai kontrak.</p></div><div class="panel"><div class="grid" id="f-anggaran"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><button class="btn sm" onclick="goPage('dbAng')">Kelola Data Anggaran</button></div></div></div>
+  <div class="page hidden" id="page-anggaran"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Anggaran</h1><p>Program, kegiatan, DPA, dan nilai kontrak.</p></div><div class="panel"><div class="grid" id="f-anggaran"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><div class="row-actions"><button class="btn sm" onclick="document.getElementById('dpaFile2').click()">Impor DPA</button><input type="file" id="dpaFile2" accept=".pdf,.xlsx,.xls,.docx,.txt" class="hidden" onchange="importDpa(event)"><button class="btn sm" onclick="goPage('dbAng')">Kelola Data Anggaran</button></div></div></div></div>
   <div class="page hidden" id="page-nomor"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Nomor &amp; Tanggal Dokumen</h1><p>Masukkan nomor urut tengah saja; prefix 440/ dan tahun otomatis mengikuti Tahun Anggaran.</p></div><div class="panel"><div id="f-nomor"></div></div></div>
   <div class="page hidden" id="page-items"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Rincian Barang / Pekerjaan</h1><p>Daftar item yang diserahterimakan.</p></div><div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:80px">Qty</th><th style="width:100px">Satuan</th><th style="width:150px">Harga Satuan (Rp)</th><th style="width:140px">Total (Rp)</th><th style="width:130px">Catatan</th><th style="width:44px"></th></tr></thead><tbody id="itemsBody"></tbody></table></div><div class="row-actions" style="margin-top:12px"><button class="btn sm primary" onclick="addItem()">+ Tambah Item</button><span class="note" id="totInfo"></span></div></div></div>
   <div class="page hidden" id="page-pajak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pajak</h1><p>Perhitungan DPP, PPN, dan PPh otomatis.</p></div><div class="panel"><div class="grid" id="f-pajak"></div><div class="note" id="pajakInfo" style="margin-top:10px;line-height:1.9"></div><div id="checklist" style="margin-top:14px"></div></div></div>
@@ -174,7 +175,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
 
   <div class="page hidden" id="page-dbPen"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Penyedia</h1><p>Simpan data rekanan sekali, lalu pilih di form Penyedia.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Penyedia</h2><button class="btn primary" onclick="openDbEditor('penyedia',-1)">+ Tambah Penyedia</button></div><div id="dbBox-penyedia"></div></div></div>
   <div class="page hidden" id="page-dbPeg"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Pejabat Penandatangan</h1><p>Simpan PPK, PPTK, PA, dan Bendahara; pilih di form Pejabat.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Pejabat</h2><button class="btn primary" onclick="openDbEditor('pejabat',-1)">+ Tambah Pejabat</button></div><div id="dbBox-pejabat"></div></div></div>
-  <div class="page hidden" id="page-dbAng"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Anggaran</h1><p>Simpan paket anggaran, lalu pilih di form Anggaran.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Anggaran</h2><button class="btn primary" onclick="openDbEditor('anggaran',-1)">+ Tambah Anggaran</button></div><div id="dbBox-anggaran"></div></div></div>
+  <div class="page hidden" id="page-dbAng"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Anggaran</h1><p>Simpan paket anggaran, lalu pilih di form Anggaran.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Anggaran</h2><div class="row-actions"><button class="btn" onclick="document.getElementById('dpaFile').click()">Impor DPA</button><input type="file" id="dpaFile" accept=".pdf,.xlsx,.xls,.docx,.txt" class="hidden" onchange="importDpa(event)"><button class="btn primary" onclick="openDbEditor('anggaran',-1)">+ Tambah Anggaran</button></div></div><div id="dbBox-anggaran"></div></div></div>
 
   <div class="page hidden" id="page-help"><div class="page-head"><div class="eyebrow">Panduan</div><h1>Bantuan</h1><p>Alur singkat penggunaan aplikasi.</p></div><div class="panel"><ol class="note" style="font-size:13px;line-height:2"><li>Isi <b>Kontrak / SPK</b>, lalu pilih <b>Penyedia</b> dari Data Penyedia.</li><li>Pilih <b>Pejabat</b> dari Data Pejabat dan <b>Anggaran</b> dari Data Anggaran.</li><li>Isi <b>Nomor Dokumen</b> dan <b>Rincian Barang</b>; pajak dihitung otomatis.</li><li>Buka <b>Dokumen &amp; Cetak</b> untuk preview, cetak, atau unduh Word.</li></ol><p class="note">Semua pemrosesan di browser &mdash; data tidak dikirim ke server.</p></div></div>
 
@@ -815,8 +816,9 @@ function renderDbPanel(type){
  const box=$('dbBox-'+type);if(!box)return;
  const def=DBDEF[type],recs=store.db[type]||[];
  let h='';
+ if(type==='anggaran'&&dpaDraft&&dbEdit.idx<0)h+='<p class="note" style="margin-bottom:10px">Hasil impor DPA. Periksa dan koreksi isian berikut, lalu klik Simpan untuk memasukkan ke Database Anggaran.</p>';
  if(dbEdit.type===type){
-  const rec=dbEdit.idx>=0?(recs[dbEdit.idx]||{}):{};
+  const rec=dbEdit.idx>=0?(recs[dbEdit.idx]||{}):(type==='anggaran'&&dpaDraft?dpaDraft:{});
   h+='<div class="dbEditor" id="dbEditor"><b>'+(dbEdit.idx>=0?'Ubah ':'Tambah ')+def.label+'</b><div class="grid" style="margin-top:10px">';
   def.fields.forEach(f=>{
    const v=rec[f[0]]||'';
@@ -830,7 +832,7 @@ function renderDbPanel(type){
  box.innerHTML=h;
 }
 function openDbEditor(type,idx){dbEdit={type,idx:+idx};renderDbPanel(type)}
-function closeDbEditor(type){dbEdit={type:null,idx:-1};renderDbPanel(type)}
+function closeDbEditor(type){dbEdit={type:null,idx:-1};dpaDraft=null;renderDbPanel(type)}
 function saveDb(type){
  const rec={};
  document.querySelectorAll('#dbEditor [data-db-f]').forEach(el=>rec[el.dataset.dbF]=el.value.trim());
@@ -839,7 +841,7 @@ function saveDb(type){
  const recs=store.db[type];
  if(dbEdit.idx>=0&&dbEdit.idx<recs.length)recs[dbEdit.idx]=rec;else recs.push(rec);
  store.masterPejabat=store.db.pejabat;
- dbEdit={type:null,idx:-1};save();renderDbPanel(type);buildForms();
+ dbEdit={type:null,idx:-1};dpaDraft=null;save();renderDbPanel(type);buildForms();
  toast('Data tersimpan.');
 }
 function delDb(type,i){
@@ -862,6 +864,77 @@ function renderDashboard(){
  if($('dashCheckCount'))$('dashCheckCount').textContent=ok+'/'+req.length;
  if($('dashCheck'))$('dashCheck').innerHTML=req.map(r=>'<div class="activity" onclick="goPage(\''+r[2]+'\')"><span class="dot'+(r[0]&&String(d[r[0]]||'').trim()?'':' warn')+'"></span><span><b>'+r[1]+'</b><small>'+(r[0]&&String(d[r[0]]||'').trim()?'Lengkap':'Belum diisi')+'</small></span></div>').join('');
  if($('dashProject'))$('dashProject').innerHTML='<tr><td><b>'+esc(store.projects[store.active].name)+'</b></td><td>'+esc(d.noSpk||'-')+'</td><td>'+esc(d.namaPenyedia||'-')+'</td><td>'+esc(d.tahunAnggaran||'-')+'</td></tr>';
+}
+
+/* ================= IMPOR DPA -> DATABASE ANGGARAN ================= */
+let dpaDraft=null;
+async function readDpaFile(f){
+ const name=f.name.toLowerCase();
+ if(name.endsWith('.xlsx')||name.endsWith('.xls')){
+  const wb=XLSX.read(await f.arrayBuffer());
+  return wb.SheetNames.map(s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,defval:''}).map(r=>r.map(c=>String(c).trim()).filter(Boolean).join(' ')).filter(Boolean).join('\n')).join('\n');
+ }
+ if(name.endsWith('.pdf')){
+  if(!window.pdfjsLib)throw new Error('Pustaka PDF belum termuat. Periksa koneksi internet.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  let out='';
+  for(let i=1;i<=pdf.numPages;i++){
+   const c=await (await pdf.getPage(i)).getTextContent();
+   let lines=[],cur=[],lastY=null;
+   c.items.forEach(it=>{const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){lines.push(cur.join(' '));cur=[]}cur.push(String(it.str||''));lastY=y});
+   if(cur.length)lines.push(cur.join(' '));
+   out+=lines.join('\n')+'\n';
+  }
+  return out;
+ }
+ if(name.endsWith('.docx')){const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value}
+ return await f.text();
+}
+function parseDpaText(text,fname){
+ const lines=text.replace(/\r/g,'').replace(/[ \t]+/g,' ').split('\n').map(s=>s.trim()).filter(Boolean);
+ const flat=lines.join(' ');
+ const out={program:'',kegiatan:'',subKegiatan:'',subKegiatanUraian:'',kodeRekening:'',sumberDana:'',noDpa:'',tahunAnggaran:'',nilaiKontrak:'',caraBayar:''};
+ const lab=(labels)=>{
+  for(let i=0;i<lines.length;i++)for(const L of labels){
+   const m=lines[i].match(new RegExp('^'+L+'\\s*[:\\-]?\\s*(.*)$','i'));
+   if(m){const v=m[1].trim();const val=v||(i+1<lines.length?lines[i+1].trim():'');const keep=L.toLowerCase()==='program'||L.toLowerCase()==='kegiatan';return keep&&v.toLowerCase().indexOf(L.toLowerCase())!==0?(L+' '+val):val}
+  }
+  return'';
+ };
+ out.program=lab(['Program']);
+ out.kegiatan=lab(['Kegiatan']);
+ out.caraBayar=lab(['Cara Pembayaran','Cara Bayar']);
+ const subLine=lines.find(l=>/sub\s*kegiatan/i.test(l))||'';
+ out.subKegiatan=(subLine.match(/\b\d+(?:\.\d+){3,6}\b/)||[''])[0];
+ if(!out.subKegiatan){const m=flat.match(/sub\s*kegiatan\s*[:.\-]?\s*(\d+(?:\.\d+){3,6})/i);if(m)out.subKegiatan=m[1]}
+ let subDesc=subLine.replace(/\b\d+(?:\.\d+){3,6}\b/,'').replace(/^.*?sub\s*kegiatan\s*[:.\-]?\s*/i,'').trim();
+ if(!subDesc){const i=lines.indexOf(subLine);subDesc=lines[i+1]||''}
+ out.subKegiatanUraian=subDesc.replace(/^\d+(?:\.\d+){3,6}\s*/,'').trim().slice(0,180);
+ const rekLine=lines.find(l=>/kode\s*rekening|kode\s*akun/i.test(l))||'';
+ out.kodeRekening=(rekLine.match(/\b\d+(?:\.\d+){3,6}\b/)||[''])[0]||rekLine.replace(/^.*?kode\s*(?:rekening|akun)\s*[:.\-]?\s*/i,'').trim();
+ const fund=flat.match(/\b(APBD-?P?|BOK|DAK|DMO|PAD)\b/i);
+ if(fund)out.sumberDana=fund[1].toUpperCase();
+ const dpaNo=flat.match(/\d+(?:\.\d+){2,}\s+tanggal\s+\d{1,2}\s+\w+\s+\d{4}/i)||flat.match(/(?:DPA|DPPA)\s*(?:Nomor|No\.?)?\s*[:.]?\s*([\d.\/-]{5,})/i);
+ if(dpaNo)out.noDpa=dpaNo[0].trim().slice(0,120);
+ const yr=flat.match(/20\d{2}/g);
+ if(yr)out.tahunAnggaran=yr[yr.length-1];
+ const amountLine=lines.find(l=>/(jumlah|pagu|total)\s*(anggaran|biaya)?/i.test(l)&&/\d{4,}/.test(l))||'';
+ let amt=(amountLine.match(/(?:jumlah|pagu|total)[^0-9]{0,40}([\d.]+)/i)||['',''])[1];
+ if(!amt){const all=(flat.match(/\d{1,3}(?:\.\d{3})+/g)||[]).map(s=>Number(s.replace(/\./g,'')));if(all.length)amt=String(Math.max.apply(null,all))}
+ out.nilaiKontrak=amt?String(Number(amt.replace(/\./g,''))||''):'';
+ if(!out.program)out.program=fname.replace(/\.[^.]+$/,'').slice(0,120);
+ return out;
+}
+async function importDpa(e){
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const text=await readDpaFile(f);
+  dpaDraft=parseDpaText(text,f.name);dbEdit={type:'anggaran',idx:-1};
+  goPage('dbAng');renderDbPanel('anggaran');
+  toast('DPA terbaca. Periksa hasilnya lalu klik Simpan.');
+ }catch(err){alert('Gagal membaca DPA: '+err.message)}
+ e.target.value='';
 }
 
 /* ================= INIT ================= */

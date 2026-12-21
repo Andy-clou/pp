@@ -18,10 +18,12 @@ Aplikasi web satu file (`index.html`) untuk mempercepat pengisian **BAST** dan b
   10. Surat Pernyataan Rekening
   11. Faktur + Surat Pengantar Barang
   12. Ringkasan Kontrak
-- **Hitung pajak otomatis**: DPP `100/111`, DPP Nilai Lain `11/12`, PPN 12%, PPh 22/23/21 (tarif bisa diubah).
+- **Hitung pajak otomatis**: DPP `100/111`, DPP Nilai Lain `11/12`, PPN 12%, PPh 22/23/Final (tarif bisa diubah).
 - **Terbilang rupiah & tanggal bahasa Indonesia** otomatis.
 - **Output ganda**: Cetak/PDF (tampilan persis format dinas) dan Word `.doc`.
 - **Template resmi DOCX**: unggah `.docx` kantor dengan placeholder `{namaPenyedia}`, `{#items}...{/items}` → hasil `.docx` dengan format asli utuh.
+- **3 database master**: Penyedia, Pejabat Penandatangan, dan Anggaran — tinggal pilih di form, isian otomatis terisi.
+- **Impor DPA/DPPA** (`.pdf`, `.xlsx`, `.docx`, `.txt`) langsung ke Database Anggaran: program, kegiatan, sub kegiatan, kode rekening, sumber dana, nomor DPA, tahun, dan pagu terbaca otomatis lalu bisa dikoreksi sebelum disimpan.
 - **Impor Excel** (`Ringkasan Kontrak.xlsx`) dan **Impor Word/Teks**.
 - **Banyak proyek** (1 proyek = 1 kontrak), simpan otomatis di browser, ekspor/impor JSON sebagai cadangan.
 - Checklist kelengkapan data sebelum cetak.
@@ -36,13 +38,15 @@ node server.js
 
 lalu buka http://localhost:8765/
 
-> Butuh internet saat pertama dibuka untuk memuat pustaka CDN (SheetJS, PizZip, docxtemplater, Mammoth).
+> Butuh internet saat pertama dibuka untuk memuat pustaka CDN (SheetJS, PizZip, docxtemplater, Mammoth, PDF.js).
 
 ### Alur singkat
 
-1. Tab **Form Data** → isi data (atau klik **Contoh**, **Impor Excel**, **Impor Word**).
-2. Tab **Dokumen & Cetak** → pilih berkas → **Cetak/PDF** atau **Word**.
-3. Punya format resmi sendiri? Tab **Template Resmi DOCX** → unggah → **Isi & Unduh**.
+1. Menu **Data Master → Data Anggaran** → klik **Impor DPA**, pilih file DPA/DPPA, periksa hasilnya, lalu **Simpan**.
+2. Lakukan pula untuk **Data Penyedia** dan **Data Pejabat** agar tinggal dipilih di form.
+3. Menu **KERJA** → isi Kontrak/SPK, pilih Penyedia & Pejabat, isi Nomor Dokumen dan Rincian Barang.
+4. Menu **DOKUMEN → Dokumen & Cetak** → pilih berkas → **Cetak/PDF** atau **Word**.
+5. Punya format resmi sendiri? Menu **Template DOCX** → unggah → **Isi & Unduh**.
 
 ## Struktur
 
