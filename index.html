@@ -68,7 +68,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <h2>2. Penyedia / Rekanan &amp; Rekening</h2><div class="grid" id="f-rekanan"></div>
 <h2>3. Pejabat (Pilih dari Master / Droplist)</h2><div class="grid" id="f-pejabat"></div>
 <h2>4. Anggaran</h2><div class="grid" id="f-anggaran"></div>
-<h2>5. Nomor &amp; Tanggal Setiap Dokumen</h2><div id="f-nomor"></div>
+<h2>5. Nomor &amp; Tanggal Setiap Dokumen</h2>
+<div class="note" style="margin-bottom:8px">Tips: Masukkan nomor urut tengahnya saja (misal <b>7633</b>), format <code>440/.../2026</code> terisi otomatis!</div>
+<div id="f-nomor"></div>
 <h2>6. Rincian Barang / Pekerjaan</h2>
 <table><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:90px">Qty</th><th style="width:110px">Satuan</th><th style="width:160px">Harga Satuan (Rp)</th><th style="width:160px">Total (Rp)</th><th style="width:120px">Catatan</th><th style="width:50px"></th></tr></thead><tbody id="itemsBody"></tbody></table>
 <div class="flex" style="margin-top:8px"><button class="btn sm p" onclick="addItem()">+ Tambah Item</button>
@@ -113,10 +115,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <section id="panel-help" class="hidden">
 <h2>Cara Pakai</h2>
 <ol style="font-size:14px;line-height:2">
-<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK, penyedia, pejabat (tinggal pilih droplist Master Pejabat), anggaran, nomor tiap dokumen, rincian barang.</li>
-<li>Atau klik <b>📥 Impor Excel</b> untuk membaca <i>Ringkasan Kontrak.xlsx</i>, atau <b>📥 Impor Word</b> untuk menebak isian dari dokumen lama.</li>
-<li>Buka tab <b>Dokumen &amp; Cetak</b>, pilih berkas, lihat preview persis seperti format Dinas.</li>
-<li>Gunakan tombol <b>Kelola Master Pejabat</b> di atas form untuk menambah/mengubah daftar pejabat yang sering bertugas di kantor.</li></ol>
+<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK, penyedia, pejabat (droplist), anggaran, nomor dokumen (cukup ketik nomor tengahnya saja), rincian barang.</li>
+<li>Gunakan tombol <b>Kelola Master Pejabat</b> untuk menambah/mengubah daftar pejabat kantor.</li>
+<li>Buka tab <b>Dokumen &amp; Cetak</b> untuk preview dan cetak/unduh word.</li></ol>
 <p class="note">Semua pemrosesan di browser — data tidak dikirim ke server.</p>
 </section>
 </main>
@@ -165,9 +166,18 @@ const DOCDEF=[
  ['kwitansi','Kwitansi'],['dpp','Daftar Perhitungan Pajak (DPP)'],
  ['permohonanPT','Surat Permohonan Pembayaran (Penyedia)'],['pernyataan','Surat Pernyataan Rekening'],
  ['faktur','Faktur'],['pengantar','Surat Pengantar Barang'],['ringkasan','Ringkasan Kontrak']];
-const DOCNUM={riksa:'noRiksa',penyelesaian:'noPenyelesaian',bast1:'noBast1',bast2:'noBast2',bayar:'noBayar',pencairan:'noPencairan',permohonanPT:'noPermohonanPT'};
+
+/* Definisi format nomor surat (Prefix dan Suffix otomatis, user tinggal ketik nomor tengahnya) */
+const DOCNUM_CONFIG={
+ noRiksa:{label:'No. BA Riksa',prefix:'440/',suffix:'/BA-RIKSA/DINKES-1/2026'},
+ noPenyelesaian:{label:'No. BA Penyelesaian',prefix:'440/',suffix:'/BA-PENY/DINKES-1/2026'},
+ noBast1:{label:'No. BAST Penyedia→PPK',prefix:'440/',suffix:'/BA-STHP/DINKES-1/2026'},
+ noBast2:{label:'No. BAST PPK→PA',prefix:'440/',suffix:'/BA-STHP/PPK-PA/DINKES-1/2026'},
+ noBayar:{label:'No. BA Bayar',prefix:'440/',suffix:'/BA-BAYAR/DINKES-1/2026'},
+ noPencairan:{label:'No. Surat Pencairan',prefix:'440/',suffix:'/DINKES-1/2026'},
+ noPermohonanPT:{label:'No. Permohonan Penyedia',prefix:'',suffix:''}
+};
 const DOCDATE={riksa:'tglRiksa',penyelesaian:'tglSerah',bast1:'tglSerah',bast2:'tglSerah',bayar:'tglBayar',pencairan:'tglPencairan',kwitansi:'tglSerah',permohonanPT:'tglPermohonan'};
-const DOCNUM_LABEL={riksa:'No. BA Riksa',penyelesaian:'No. BA Penyelesaian',bast1:'No. BAST Penyedia→PPK',bast2:'No. BAST PPK→PA',bayar:'No. BA Bayar',pencairan:'No. Surat Pencairan',permohonanPT:'No. Permohonan Penyedia'};
 const DOCDATE_LABEL={riksa:'Tgl BA Riksa',penyelesaian:'Tgl Penyelesaian/Serah Terima',bast1:'Tgl BAST 1',bast2:'Tgl BAST 2',bayar:'Tgl BA Bayar',pencairan:'Tgl Pencairan',kwitansi:'Tgl Kwitansi',permohonanPT:'Tgl Permohonan PT'};
 
 const DEFAULT={uraianPekerjaan:'Belanja Jasa Konsultansi Perencanaan Arsitektur-Jasa Nasihat dan Pra Desain Arsitektural - Jasa Konsultansi Penyusunan Perencanaan Teknis Air Limbah (APBD)',noSpk:'440/7170.A/SPK/DINKES/2026',tanggalSpk:'2026-12-09',tempatSpk:'Talang Ubi',locSth:'Dinas Kesehatan Kab. Penukal Abab Lematang Ilir Jl. Taman Siswa Kelurahan Pasar Bhayangkara, Kec. Talang Ubi, Kab. Penukal Abab Lematang Ilir.',tglSelesai:'2026-12-28',persen:'100',jangkaWaktu:'20 Hari (09 Desember 2026 - 28 Desember 2026)',
@@ -221,15 +231,44 @@ function onSelectPejabat(role,val){
 function buildForms(){
  for(const sec of ['kontrak','rekanan','pejabat','anggaran','pajak'])
   $('f-'+sec).innerHTML=FIELDS[sec].map(f=>fieldInput(f[0],f[1],f[2],f[3])).join('');
- $('f-nomor').innerHTML='<div class="grid">'+
-  Object.keys(DOCNUM_LABEL).map(k=>fieldInput(DOCNUM[k],DOCNUM_LABEL[k])+'').join('')+
-  Object.keys(DOCDATE_LABEL).map(k=>fieldInput(DOCDATE[k]||'tglSerah',DOCDATE_LABEL[k],'date')).join('')+'</div>';
+ 
+ // Render nomor surat cepat (prefix + middle + suffix)
+ let nomHTML='<div class="grid">';
+ for(const key of Object.keys(DOCNUM_CONFIG)){
+  const cfg=DOCNUM_CONFIG[key];
+  const fullVal=D()[key]||'';
+  let mid=fullVal;
+  if(cfg.prefix && fullVal.startsWith(cfg.prefix))mid=mid.slice(cfg.prefix.length);
+  if(cfg.suffix && fullVal.endsWith(cfg.suffix))mid=mid.slice(0,mid.length-cfg.suffix.length);
+  nomHTML+=`<div><label>${cfg.label}</label>
+   <div style="display:flex;align-items:center;gap:4px">
+    ${cfg.prefix?`<span style="font-size:11px;color:var(--mut);background:#f0f2f5;padding:8px 6px;border-radius:6px;border:1px solid var(--line2)">${esc(cfg.prefix)}</span>`:''}
+    <input data-nomor-key="${key}" value="${esc(mid)}" placeholder="7633" style="text-align:center;font-weight:600" oninput="onNomorInput('${key}')">
+    ${cfg.suffix?`<span style="font-size:10.5px;color:var(--mut);background:#f0f2f5;padding:8px 4px;border-radius:6px;border:1px solid var(--line2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(cfg.suffix)}">${esc(cfg.suffix)}</span>`:''}
+   </div></div>`;
+ }
+ for(const k of Object.keys(DOCDATE_LABEL)){
+  const fName=DOCDATE[k]||'tglSerah';
+  nomHTML+=fieldInput(fName,DOCDATE_LABEL[k],'date');
+ }
+ nomHTML+='</div>';
+ $('f-nomor').innerHTML=nomHTML;
+
  document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{
   D()[el.dataset.f]=el.value;save();recalc();renderChecklist();
-  if(el.dataset.f==='nilaiKontrak')el.value=el.value.replace(/[^\d]/g, '')?rp(el.value.replace(/[^\d]/g,''))==el.value?el.value:el.value:el.value;
+  if(el.dataset.f==='nilaiKontrak')el.value=el.value.replace(/[^\d]/g,'')?rp(el.value.replace(/[^\d]/g,''))==el.value?el.value:el.value:el.value;
  }));
  document.querySelector('[data-f="nilaiKontrak"]')?.addEventListener('blur',e=>{e.target.value=rp(num(e.target.value))});
  renderItems();recalc();
+}
+
+function onNomorInput(key){
+ const cfg=DOCNUM_CONFIG[key];
+ const inp=document.querySelector(`[data-nomor-key="${key}"]`);
+ if(!inp)return;
+ const mid=inp.value.trim();
+ D()[key]=cfg.prefix + mid + cfg.suffix;
+ save();
 }
 
 function renderItems(){
