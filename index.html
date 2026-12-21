@@ -333,7 +333,7 @@ function recalc(){
 function renderChecklist(){
  const d=D(),req=[['uraianPekerjaan','Uraian pekerjaan'],['noSpk','Nomor SPK'],['namaPenyedia','Penyedia'],['namaPpk','PPK'],['nilaiKontrak','Nilai kontrak']];
  const ok=req.filter(r=>String(d[r[0]]||'').trim()).length;
- $('checklist').innerHTML=`<div class="chk"><b>Checklist Kelengkapan Data (${ok}/${req.length}):</b><br>`+req.r=>`${d[r[0]]?'<span class="ok">✓</span>':'<span class="no">✕</span>'} ${r[1]}`.join('<br>')+`</div>`;
+  $('checklist').innerHTML=`<div class="chk"><b>Checklist Kelengkapan Data (${ok}/${req.length}):</b><br>`+req.map(r=>`${d[r[0]]?'<span class="ok">&#10003;</span>':'<span class="no">&#10007;</span>'} ${r[1]}`).join('<br>')+`</div>`;
 }
 
 /* Dokumen render helpers */
