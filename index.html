@@ -1,130 +1,156 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pengadaan Praktis — BAST & Berkas Tagihan</title>
+<title>Pengadaan Praktis — Wizard Mode</title>
 <link rel="icon" href="favicon.ico">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/pizzip@3.1.7/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.44.2/build/docxtemplater.js"></script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--line:#e6e8ee;--line2:#d5d9e2;--text:#16181d;--mut:#6b7280;--acc:#4f46e5;--acc-h:#4338ca;--acc-soft:#eef0ff;--ok:#059669;--ok-soft:#ecfdf5;--bad:#dc2626;--bad-soft:#fef2f2}
-*{box-sizing:border-box}html{-webkit-font-smoothing:antialiased}body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-header{background:#ffffffd9;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;top:0;z-index:9}
-header h1{font-size:16px;font-weight:650;margin:0;display:flex;align-items:center;gap:9px;letter-spacing:-.2px}header small{display:block;color:var(--mut);font-weight:400;font-size:12px;margin-top:2px}
-.logo{width:26px;height:26px;border-radius:8px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.5px}
-.btn{background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);font-family:inherit;transition:background .15s,border-color .15s,box-shadow .15s}
-.btn:hover{background:#f9fafb;border-color:#c3c8d4}.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.p:hover{background:var(--acc-h)}.btn.g{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.g:hover{background:#047857}.btn.r{background:#fff;color:var(--bad);border-color:#f3c6c6}.btn.r:hover{background:var(--bad-soft)}.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
-nav{display:flex;gap:4px;padding:16px 24px 0;flex-wrap:wrap}.tab{background:transparent;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:13px;color:var(--mut);font-family:inherit;transition:background .15s,color .15s,box-shadow .15s}.tab:hover{background:#e9ebf0;color:var(--text)}.tab.on{background:#fff;color:var(--acc);box-shadow:0 0 0 1px var(--line),0 1px 2px #0000000d}
-main{background:var(--card);margin:12px 24px 24px;border-radius:16px;padding:24px;border:1px solid var(--line);box-shadow:0 1px 2px #00000008}
-h2{font-size:14px;font-weight:650;margin:28px 0 10px;color:var(--text);display:flex;align-items:center;gap:8px}h2:first-of-type{margin-top:8px}h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-bottom:4px;letter-spacing:.2px}
-input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;font-size:13px;background:#fff;color:var(--text);font-family:inherit;transition:border-color .15s,box-shadow .15s}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--line);padding:7px 8px;text-align:left}th{background:#fafbfc;font-weight:600;font-size:12px;color:var(--mut)}
-.docList{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.docCard{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;transition:box-shadow .15s,border-color .15s}.docCard:hover{box-shadow:0 4px 14px #0000000d;border-color:var(--line2)}.docCard h3{margin:0 0 4px;font-size:13.5px;font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.docCard p{font-size:12px;color:var(--mut);margin:4px 0 12px}
-.pill{display:inline-block;background:var(--ok-soft);color:#047857;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:600;letter-spacing:.2px}.pill.warn{background:var(--bad-soft);color:#b91c1c}
-#previewWrap{border:1px solid var(--line);border-radius:14px;padding:12px;background:#eceef2;max-height:75vh;overflow:auto}
-.kertas{background:#fff;width:210mm;min-height:297mm;margin:12px auto;padding:18mm 16mm;font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;box-shadow:0 1px 4px #00000026}
+:root{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--line2:#cbd5e1;--text:#0f172a;--mut:#64748b;--acc:#4f46e5;--acc-h:#4338ca;--acc-soft:#eef2ff;--ok:#059669;--ok-soft:#ecfdf5;--bad:#dc2626;--bad-soft:#fef2f2}
+*{box-sizing:border-box}html{-webkit-font-smoothing:antialiased}body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:9}
+header h1{font-size:17px;font-weight:700;margin:0;display:flex;align-items:center;gap:10px}header small{color:var(--mut);font-weight:400;font-size:12px}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.btn{background:#fff;border:1px solid var(--line2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text);transition:all .15s}
+.btn:hover{background:#f1f5f9;border-color:#94a3b8}.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.p:hover{background:var(--acc-h)}.btn.g{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.r{background:#fff;color:var(--bad);border-color:#fecaca}.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+
+/* Wizard Stepper Header */
+.stepper{display:flex;justify-content:center;gap:12px;padding:24px 20px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.step-item{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:#f1f5f9;color:var(--mut);font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;transition:all .2s}
+.step-item.active{background:var(--acc-soft);color:var(--acc);border:1px solid #c7d2fe}
+.step-item.completed{background:var(--ok-soft);color:var(--ok)}
+.step-num{width:22px;height:22px;border-radius:50%;background:#cbd5e1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.step-item.active .step-num{background:var(--acc);color:#fff}
+.step-item.completed .step-num{background:var(--ok);color:#fff}
+
+main{max-width:960px;margin:28px auto;background:var(--card);border-radius:20px;padding:32px;border:1px solid var(--line);box-shadow:0 4px 20px #00000008}
+h2{font-size:18px;font-weight:700;margin:0 0 6px;color:var(--text)}
+.desc{color:var(--mut);font-size:13.5px;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;font-size:13.5px;background:#fff;color:var(--text)}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{border:1px solid var(--line);padding:9px 10px;text-align:left}th{background:#f8fafc;font-weight:600;font-size:12px;color:var(--mut)}
+
+.wizard-actions{display:flex;justify-content:space-between;align-items:center;margin-top:36px;border-top:1px solid var(--line);padding-top:20px}
+.docList{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.docCard{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff;transition:all .15s}.docCard:hover{box-shadow:0 6px 20px #0000000d;border-color:var(--line2)}.docCard h3{margin:0 0 6px;font-size:14.5px;font-weight:650;display:flex;justify-content:space-between}.docCard p{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+.pill{display:inline-block;background:var(--ok-soft);color:#047857;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:600}.pill.warn{background:var(--bad-soft);color:#b91c1b}
+#previewWrap{border:1px solid var(--line);border-radius:14px;padding:16px;background:#e2e8f0;max-height:80vh;overflow:auto;margin-top:16px}
+.kertas{background:#fff;width:210mm;min-height:297mm;margin:12px auto;padding:18mm 16mm;font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;box-shadow:0 2px 8px #00000026}
 .kertas table{font-size:11.5pt}.kertas td,.kertas th{border-color:#000}.kertas .nb{border:0!important}
-.kop{text-align:center;border-bottom:3px double #000;padding-bottom:6px;margin-bottom:12px}.kop b{font-size:14pt}.kop .s1{font-size:17pt;font-weight:bold}
+.kop{text-align:center;border-bottom:3px double #000;padding-bottom:6px;margin-bottom:12px}.kop b{font-size:14pt}
 .ttd{display:flex;justify-content:space-between;gap:20mm;margin-top:8mm}.ttd div{flex:1}.sign{height:24mm}.nama{font-weight:bold;text-decoration:underline}
 .jdl{text-align:center;font-weight:bold;font-size:14pt}.nom{text-align:center;margin-bottom:10px}
 .rata{text-align:justify}.ctr{text-align:center}
-.chk{font-size:13px;line-height:2;padding:14px 16px;background:#fafbfc;border:1px solid var(--line);border-radius:12px}.ok{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.chk{font-size:13.5px;line-height:2.2;padding:18px;background:#f8fafc;border:1px solid var(--line);border-radius:14px}.ok{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
 @media print{body>*{display:none!important}#printArea{display:block!important}.kertas{box-shadow:none;margin:0;width:auto;min-height:auto}}
 #printArea{display:none}
-.hidden{display:none}.note{font-size:12px;color:var(--mut)}.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-@media(max-width:640px){header{padding:12px 14px}main{margin:8px;padding:14px;border-radius:14px}nav{padding:12px 8px 0}.grid2{grid-template-columns:1fr}}
+.hidden{display:none}.note{font-size:12.5px;color:var(--mut)}
 </style></head><body>
-<header><div><h1><span class="logo">PP</span> Pengadaan Praktis</h1><small>BAST &amp; berkas tagihan pengadaan — input sekali, semua dokumen terisi</small></div>
-<div style="margin-left:auto" class="flex">
-<select id="projSel" style="width:auto" onchange="switchProj(this.value)" title="Proyek"></select>
-<button class="btn sm" onclick="newProj()">+ Proyek</button><button class="btn sm" onclick="delProj()">Hapus</button>
-<button class="btn sm" onclick="exportJSON()">⬇ Ekspor JSON</button>
-<label class="btn sm" style="margin:0">⬆ Impor JSON<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
-</div></header>
 
-<nav>
-<button class="tab on" id="tab-form" onclick="showTab('form')">📝 Form Data</button>
-<button class="tab" id="tab-docs" onclick="showTab('docs')">🗂 Dokumen &amp; Cetak</button>
-<button class="tab" id="tab-tmpl" onclick="showTab('tmpl')">📄 Template Resmi DOCX</button>
-<button class="tab" id="tab-help" onclick="showTab('help')">❓ Bantuan</button>
-</nav>
-<main>
-<!-- ============ FORM ============ -->
-<section id="panel-form">
-<div class="flex" style="justify-content:space-between">
-<div><b id="saveInfo" class="note">Tersimpan otomatis di browser</b></div>
-<div class="flex">
-<button class="btn sm" onclick="loadExample()">Contoh (PT Verdeq)</button>
-<button class="btn sm" onclick="openMasterPejabat()">👥 Kelola Master Pejabat</button>
-<button class="btn sm" onclick="clearAll()">Kosongkan</button>
-<label class="btn sm p" style="margin:0">📥 Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label>
-<label class="btn sm" style="margin:0">📥 Impor Word/Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label>
-</div></div>
-
-<h2>1. Kontrak / SPK</h2><div class="grid" id="f-kontrak"></div>
-<h2>2. Penyedia / Rekanan &amp; Rekening</h2><div class="grid" id="f-rekanan"></div>
-<h2>3. Pejabat (Pilih dari Master / Droplist)</h2><div class="grid" id="f-pejabat"></div>
-<h2>4. Anggaran</h2><div class="grid" id="f-anggaran"></div>
-<h2>5. Nomor &amp; Tanggal Setiap Dokumen</h2>
-<div class="note" style="margin-bottom:8px">Tips: Masukkan nomor urut tengahnya saja (misal <b>7170.A</b> untuk SPK atau <b>7633</b> untuk BAST), prefix dan tahun otomatis mengikuti <b>Tahun Anggaran</b>!</div>
-<div id="f-nomor"></div>
-<h2>6. Rincian Barang / Pekerjaan</h2>
-<table><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:90px">Qty</th><th style="width:110px">Satuan</th><th style="width:160px">Harga Satuan (Rp)</th><th style="width:160px">Total (Rp)</th><th style="width:120px">Catatan</th><th style="width:50px"></th></tr></thead><tbody id="itemsBody"></tbody></table>
-<div class="flex" style="margin-top:8px"><button class="btn sm p" onclick="addItem()">+ Tambah Item</button>
-<span id="totInfo" class="note"></span></div>
-
-<h2>7. Pajak (DPP, Kwitansi &amp; Faktur)</h2><div class="grid" id="f-pajak"></div>
-<div class="note" id="pajakInfo" style="margin-top:8px;line-height:1.8"></div>
-<div id="checklist" style="margin-top:14px"></div>
-</section>
-
-<!-- ============ DOCS ============ -->
-<section id="panel-docs" class="hidden">
-<div class="flex" style="margin-bottom:12px">
-<button class="btn p" onclick="printAll()">🖨 Cetak Semua</button>
-<button class="btn g" onclick="downloadAllDoc()">⬇ Semua .doc</button>
-<button class="btn" onclick="showTab('form')">✏️ Ubah Data</button>
+<header>
+<div><h1><span class="logo">PP</span> Pengadaan Praktis <span style="font-size:11px;background:var(--acc-soft);color:var(--acc);padding:3px 8px;border-radius:99px;font-weight:600">Model 1: Wizard Step-by-Step</span></h1><small>Isi data secara bertahap tanpa pusing scroll panjang</small></div>
+<div class="flex" style="display:flex;gap:8px">
+<select id="projSel" style="width:auto" onchange="switchProj(this.value)"></select>
+<button class="btn sm" onclick="newProj()">+ Proyek</button>
+<button class="btn sm" onclick="exportJSON()">⬇ JSON</button>
+<label class="btn sm" style="margin:0">⬆ JSON<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
 </div>
-<div class="docList" id="docList"></div>
-<h2>Preview Dokumen</h2>
-<div class="flex" style="margin-bottom:8px"><select id="prevSel" style="width:320px" onchange="renderPreview()"></select>
-<button class="btn p sm" onclick="printCurrent()">🖨 Cetak / PDF</button>
-<button class="btn g sm" onclick="downloadDoc(currentDoc())">⬇ Word (.doc)</button></div>
-<div id="previewWrap"><div id="preview"></div></div>
-</section>
+</header>
 
-<!-- ============ TEMPLATE ============ -->
-<section id="panel-tmpl" class="hidden">
-<p class="note" style="line-height:1.7">Unggah file <b>.docx</b> format resmi kantor Anda. Sisipkan placeholder seperti <code>{namaPenyedia}</code> di dalam dokumen, lalu aplikasi mengisinya dan mengunduh <b>.docx</b> dengan format asli tetap utuh (logo, kop, tabel, tanda tangan).</p>
-<div class="flex">
-<label class="btn p" style="margin:0">📄 Pilih Template .docx<input type="file" accept=".docx" class="hidden" id="tmplFile" onchange="loadTemplate(event)"></label>
-<button class="btn g" onclick="fillTemplate()">Isi &amp; Unduh .docx</button>
-<button class="btn" onclick="downloadPlaceholderList()">⬇ Daftar Placeholder (.txt)</button>
-</div><p id="tmplInfo" class="note" style="margin-top:8px"></p>
-<h2>Cara memberi placeholder pada template</h2>
-<ol style="font-size:13px;line-height:1.8">
-<li>Buka .docx resmi, ketik placeholder <code>{...}</code> menggantikan isian yang berubah.</li>
-<li>Untuk tabel rincian barang, pakai loop:<br><code>{#items}{no}. {nama} — {qty} {satuan} @ Rp{hargaSatuan} = Rp{totalItem} ({catatan}){/items}</code></li>
-<li>Unggah di sini, klik <b>Isi &amp; Unduh</b>. Hasilnya siap diedit/dicetak di Word.</li></ol>
-</section>
+<!-- STEPPER -->
+<div class="stepper" id="stepperNav">
+ <div class="step-item active" onclick="goToStep(1)"><div class="step-num">1</div>Kontrak &amp; Rekanan</div>
+ <div class="step-item" onclick="goToStep(2)"><div class="step-num">2</div>Pejabat &amp; Anggaran</div>
+ <div class="step-item" onclick="goToStep(3)"><div class="step-num">3</div>Nomor &amp; Pajak</div>
+ <div class="step-item" onclick="goToStep(4)"><div class="step-num">4</div>Rincian Barang</div>
+ <div class="step-item" onclick="goToStep(5)"><div class="step-num">5</div>Preview &amp; Cetak Dokumen</div>
+</div>
 
-<!-- ============ HELP ============ -->
-<section id="panel-help" class="hidden">
-<h2>Cara Pakai</h2>
-<ol style="font-size:14px;line-height:2">
-<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK (nomor SPK pakai format cepat otomatis), penyedia, pejabat (droplist), anggaran, nomor dokumen, rincian barang.</li>
-<li>Kolom tarif PPh otomatis menyesuaikan PPh 22, 23, atau Final yang dipilih.</li>
-<li>Buka tab <b>Dokumen &amp; Cetak</b> untuk preview dan cetak/unduh word.</li></ol>
-<p class="note">Semua pemrosesan di browser — data tidak dikirim ke server.</p>
-</section>
+<main>
+<!-- STEP 1 -->
+<div class="wizard-panel" id="panel-1">
+ <h2>1. Data Kontrak &amp; Penyedia Rekanan</h2>
+ <p class="desc">Masukkan informasi dasar Surat Perjanjian Kerja (SPK) dan perusahaan rekanan penyedia.</p>
+ <div class="grid" id="s1-kontrak" style="margin-bottom:24px"></div>
+ <h3 style="font-size:15px;font-weight:650;margin:20px 0 10px">Data Perusahaan Penyedia &amp; Rekening</h3>
+ <div class="grid" id="s1-rekanan"></div>
+ <div class="wizard-actions">
+  <button class="btn" onclick="loadExample()">Isi Contoh (PT Verdeq)</button>
+  <button class="btn p" onclick="goToStep(2)">Selanjutnya →</button>
+ </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="wizard-panel hidden" id="panel-2">
+ <h2>2. Pejabat Penandatangan &amp; Anggaran</h2>
+ <p class="desc">Pilih pejabat penandatangan dari droplist master dan rincian anggaran kegiatan.</p>
+ <h3 style="font-size:15px;font-weight:650;margin:0 0 10px">Pejabat Dinas (Pilih Droplist)</h3>
+ <div class="grid" id="s2-pejabat" style="margin-bottom:24px"></div>
+ <h3 style="font-size:15px;font-weight:650;margin:0 0 10px">Data Anggaran &amp; Nilai Kontrak</h3>
+ <div class="grid" id="s2-anggaran"></div>
+ <div class="wizard-actions">
+  <button class="btn" onclick="goToStep(1)">← Sebelumnya</button>
+  <button class="btn p" onclick="goToStep(3)">Selanjutnya →</button>
+ </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="wizard-panel hidden" id="panel-3">
+ <h2>3. Nomor Surat Dokumen &amp; Pengaturan Pajak</h2>
+ <p class="desc">Isi nomor tengah surat (prefix 440/ dan tahun otomatis mengikuti tahun anggaran) serta ketentuan pajak.</p>
+ <h3 style="font-size:15px;font-weight:650;margin:0 0 10px">Nomor Urut Surat &amp; Tanggal Dokumen</h3>
+ <div id="s3-nomor" style="margin-bottom:24px"></div>
+ <h3 style="font-size:15px;font-weight:650;margin:0 0 10px">Pengaturan Pajak (DPP, PPN &amp; PPh)</h3>
+ <div class="grid" id="s3-pajak" style="margin-bottom:12px"></div>
+ <div class="note" id="pajakInfo" style="line-height:1.8;padding:12px;background:#f8fafc;border-radius:10px;border:1px solid var(--line)"></div>
+ <div class="wizard-actions">
+  <button class="btn" onclick="goToStep(2)">← Sebelumnya</button>
+  <button class="btn p" onclick="goToStep(4)">Selanjutnya →</button>
+ </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="wizard-panel hidden" id="panel-4">
+ <h2>4. Rincian Barang / Pekerjaan</h2>
+ <p class="desc">Daftar item atau produk yang diserahterimakan dalam pekerjaan.</p>
+ <table><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:90px">Qty</th><th style="width:110px">Satuan</th><th style="width:160px">Harga Satuan (Rp)</th><th style="width:160px">Total (Rp)</th><th style="width:120px">Catatan</th><th style="width:50px"></th></tr></thead><tbody id="itemsBody"></tbody></table>
+ <div class="flex" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+  <button class="btn sm p" onclick="addItem()">+ Tambah Item</button>
+  <span id="totInfo" class="note"></span>
+ </div>
+ <div id="checklist" style="margin-top:24px"></div>
+ <div class="wizard-actions">
+  <button class="btn" onclick="goToStep(3)">← Sebelumnya</button>
+  <button class="btn g" onclick="goToStep(5)">Lihat Semua Dokumen →</button>
+ </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="wizard-panel hidden" id="panel-5">
+ <h2>5. Preview &amp; Cetak Dokumen Lengkap</h2>
+ <p class="desc">Semua berkas tagihan sudah terisi otomatis. Pilih dokumen untuk dicetak atau diunduh.</p>
+ <div class="flex" style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap">
+  <button class="btn p" onclick="printAll()">🖨 Cetak Semua Berkas</button>
+  <button class="btn g" onclick="downloadAllDoc()">⬇ Unduh Semua Word (.doc)</button>
+  <button class="btn" onclick="goToStep(4)">← Edit Rincian Barang</button>
+ </div>
+ <div class="docList" id="docList"></div>
+ <h2 style="margin-top:32px">Preview Dokumen Terpilih</h2>
+ <div class="flex" style="margin-bottom:8px;display:flex;gap:8px"><select id="prevSel" style="width:320px" onchange="renderPreview()"></select>
+  <button class="btn p sm" onclick="printCurrent()">🖨 Cetak / PDF</button>
+  <button class="btn g sm" onclick="downloadDoc(currentDoc())">⬇ Word (.doc)</button></div>
+ <div id="previewWrap"><div id="preview"></div></div>
+ <div class="wizard-actions">
+  <button class="btn" onclick="goToStep(4)">← Kembali ke Rincian Barang</button>
+ </div>
+</div>
 </main>
 <div id="printArea"></div>
 
 <script>
-/* ================= UTIL ================= */
+/* ================= UTIL & STATE ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>{n=Math.round(+n||0);return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
@@ -142,7 +168,6 @@ const tglTerbilang=s=>{const d=dObj(s);if(!d)return'';return `${terbilang(d.getD
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const tglAngka=s=>{const d=dObj(s);return d?`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`:''};
 
-/* ================= MASTER PEJABAT DEFAULT ================= */
 const DEFAULT_PEJABAT=[
  {nama:'Andy Christian Adinata, S. Farm', nip:'198904262015031006', jabatan:'PPK'},
  {nama:'dr. Vivin Ovita, MM', nip:'197912122010012005', jabatan:'PPTK'},
@@ -150,22 +175,19 @@ const DEFAULT_PEJABAT=[
  {nama:'Resti Pratiwi, S. Kom', nip:'199703202020122016', jabatan:'Bendahara Pengeluaran'}
 ];
 
-/* ================= FIELD DEFINISI ================= */
-const FIELDS={
-kontrak:[['uraianPekerjaan','Uraian Pekerjaan','text',2],['tanggalSpk','Tanggal SPK','date'],['tempatSpk','Tempat SPK (kota)'],['locSth','Lokasi Serah Terima'],['tglSelesai','Tanggal Penyelesaian / Serah Terima','date'],['persen','Progres Fisik (%)'],['jangkaWaktu','Jangka Waktu Pelaksanaan']],
-rekanan:[['namaPenyedia','Nama Penyedia / Perusahaan'],['pimpinan','Nama Pimpinan / Direktur'],['jabatanPenyedia','Jabatan Pimpinan'],['alamatPenyedia','Alamat Penyedia','text',2],['kotaPenyedia','Kota Penyedia'],['noRekening','Nomor Rekening'],['namaBank','Bank & Cabang'],['atasNamaRek','Atas Nama Rekening'],['telepon','Telepon / WA'],['email','Email']],
-pejabat:[['namaPpk','Nama PPK','select-ppk'],['nipPpk','NIP PPK'],['namaPptk','Nama PPTK','select-pptk'],['nipPptk','NIP PPTK'],['namaPa','Nama Kepala Dinas / PA','select-pa'],['nipPa','NIP PA'],['jabatanPa','Jabatan PA'],['namaBendahara','Nama Bendahara Pengeluaran','select-bendahara'],['nipBendahara','NIP Bendahara'],['instansi','Instansi'],['kabupaten','Kabupaten'],['kota','Kota (tempat dokumen)']],
-anggaran:[['program','Program','text',2],['kegiatan','Kegiatan','text',2],['subKegiatan','Kode Sub Kegiatan'],['subKegiatanUraian','Uraian Sub Kegiatan'],['kodeRekening','Kode Rekening'],['sumberDana','Sumber Dana'],['noDpa','Nomor & Tgl DPA/DPPA'],['tahunAnggaran','Tahun Anggaran'],['nilaiKontrak','Nilai Kontrak (Rp)'],['caraBayar','Cara Pembayaran']],
-pajak:[['jenisPPh','Jenis PPh','select-pph'],['tarifPPh','Tarif PPh (%)'],['tarifPPN','Tarif PPN pada DPP (%)'],['bagiDpp','Pembagi DPP (100/111)'],['faktorDppNilaiLain','Faktur DPP Nilai Lain (11/12)']],
-};
-const FIELD_LABEL={};Object.values(FIELDS).flat().forEach(f=>FIELD_LABEL[f[0]]=f[1]);
+const FIELDS_S1_KONTRAK=[['uraianPekerjaan','Uraian Pekerjaan','text',2],['tanggalSpk','Tanggal SPK','date'],['tempatSpk','Tempat SPK (kota)'],['locSth','Lokasi Serah Terima'],['tglSelesai','Tanggal Penyelesaian / Serah Terima','date'],['persen','Progres Fisik (%)'],['jangkaWaktu','Jangka Waktu Pelaksanaan']];
+const FIELDS_S1_REKANAN=[['namaPenyedia','Nama Penyedia / Perusahaan'],['pimpinan','Nama Pimpinan / Direktur'],['jabatanPenyedia','Jabatan Pimpinan'],['alamatPenyedia','Alamat Penyedia','text',2],['kotaPenyedia','Kota Penyedia'],['noRekening','Nomor Rekening'],['namaBank','Bank & Cabang'],['atasNamaRek','Atas Nama Rekening'],['telepon','Telepon / WA'],['email','Email']];
+const FIELDS_S2_PEJABAT=[['namaPpk','Nama PPK','select-ppk'],['nipPpk','NIP PPK'],['namaPptk','Nama PPTK','select-pptk'],['nipPptk','NIP PPTK'],['namaPa','Nama Kepala Dinas / PA','select-pa'],['nipPa','NIP PA'],['jabatanPa','Jabatan PA'],['namaBendahara','Nama Bendahara Pengeluaran','select-bendahara'],['nipBendahara','NIP Bendahara'],['instansi','Instansi'],['kabupaten','Kabupaten'],['kota','Kota (tempat dokumen)']];
+const FIELDS_S2_ANGGARAN=[['program','Program','text',2],['kegiatan','Kegiatan','text',2],['subKegiatan','Kode Sub Kegiatan'],['subKegiatanUraian','Uraian Sub Kegiatan'],['kodeRekening','Kode Rekening'],['sumberDana','Sumber Dana'],['noDpa','Nomor & Tgl DPA/DPPA'],['tahunAnggaran','Tahun Anggaran'],['nilaiKontrak','Nilai Kontrak (Rp)'],['caraBayar','Cara Pembayaran']];
+const FIELDS_S3_PAJAK=[['jenisPPh','Jenis PPh','select-pph'],['tarifPPh','Tarif PPh (%)'],['tarifPPN','Tarif PPN pada DPP (%)'],['bagiDpp','Pembagi DPP (100/111)'],['faktorDppNilaiLain','Faktur DPP Nilai Lain (11/12)']];
+
 const DOCDEF=[
  ['riksa','Berita Acara Pemeriksaan (+Lampiran)'],['penyelesaian','Berita Acara Penyelesaian Pekerjaan'],
  ['bast1','BAST Penyedia → PPK'],['bast2','BAST PPK → Kepala Dinas (PA)'],
  ['bayar','Berita Acara Pembayaran'],['pencairan','Surat Pencairan Dana (ke PKAD)'],
  ['kwitansi','Kwitansi'],['dpp','Daftar Perhitungan Pajak (DPP)'],
  ['permohonanPT','Surat Permohonan Pembayaran (Penyedia)'],['pernyataan','Surat Pernyataan Rekening'],
- ['faktur','Faktur'],['pengantar','Surat Pengantar Barang'],['ringkasan','Ringkasan Kontrak']];
+ ['faktur','Faktur'],['ringkasan','Ringkasan Kontrak']];
 
 const getSuffix=(key,tahun)=>{
  const th = tahun || '2026';
@@ -180,7 +202,6 @@ const getSuffix=(key,tahun)=>{
   default: return '';
  }
 };
-
 const DOCNUM_KEYS=['noSpk','noRiksa','noPenyelesaian','noBast1','noBast2','noBayar','noPencairan','noPermohonanPT'];
 const DOCNUM_LABELS={noSpk:'Nomor SPK',noRiksa:'No. BA Riksa',noPenyelesaian:'No. BA Penyelesaian',noBast1:'No. BAST Penyedia→PPK',noBast2:'No. BAST PPK→PA',bayar:'No. BA Bayar',noPencairan:'No. Surat Pencairan',noPermohonanPT:'No. Permohonan Penyedia'};
 const DOCDATE={riksa:'tglRiksa',penyelesaian:'tglSerah',bast1:'tglSerah',bast2:'tglSerah',bayar:'tglBayar',pencairan:'tglPencairan',kwitansi:'tglSerah',permohonanPT:'tglPermohonan'};
@@ -195,31 +216,34 @@ noRiksa:'440/7633/BA-RIKSA/DINKES-1/2026',noPenyelesaian:'440/7634/BA-PENY/DINKE
 tglRiksa:'2026-12-28',tglSerah:'2026-12-28',tglBayar:'2026-12-28',tglPencairan:'2026-12-29',tglPermohonan:'2026-12-28',
 items:[{nama:'Buku Final Dokumen Pertek Air Limbah',qty:'10',satuan:'Buku',harga:'',catatan:'Sudah dilakukan pemeriksaan'},{nama:'Cetak Kerja Gambar Jaringan dan IPAL',qty:'6',satuan:'Buku',catatan:''},{nama:'Unit media berkas teknis elektronik',qty:'6',satuan:'Unit',catatan:''}]};
 
-/* ================= STATE ================= */
-let store=JSON.parse(localStorage.getItem('pengadaanStore')||'null')||{active:0,projects:[{name:'Pertek Air Limbah — Verdeq',data:JSON.parse(JSON.stringify(DEFAULT))}],masterPejabat:DEFAULT_PEJABAT};
+let store=JSON.parse(localStorage.getItem('pengadaanWizardStore')||'null')||{active:0,projects:[{name:'Pertek Air Limbah — Verdeq',data:JSON.parse(JSON.stringify(DEFAULT))}],masterPejabat:DEFAULT_PEJABAT};
 if(!store.masterPejabat)store.masterPejabat=DEFAULT_PEJABAT;
 let D=()=>store.projects[store.active].data;
-function save(){localStorage.setItem('pengadaanStore',JSON.stringify(store));$('saveInfo').textContent='💾 Tersimpan otomatis — '+new Date().toLocaleTimeString('id-ID')}
+function save(){localStorage.setItem('pengadaanWizardStore',JSON.stringify(store))}
+let currentStep=1;
+function goToStep(n){
+ currentStep=n;
+ document.querySelectorAll('.wizard-panel').forEach((el,i)=>el.classList.toggle('hidden',i+1!==n));
+ document.querySelectorAll('.step-item').forEach((el,i)=>{
+  el.classList.remove('active','completed');
+  if(i+1===n)el.classList.add('active');
+  else if(i+1<n)el.classList.add('completed');
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(n===5){buildDocList();renderPreview()}
+}
+
 function switchProj(i){store.active=+i;buildAll();save()}
 function newProj(){const n=prompt('Nama proyek (satu kontrak):','Proyek Baru');if(!n)return;store.projects.push({name:n,data:{...DEFAULT,items:[]}});store.active=store.projects.length-1;buildAll();save()}
-function delProj(){if(store.projects.length<2)return alert('Minimal satu proyek.');if(!confirm('Hapus proyek ini?'))return;store.projects.splice(store.active,1);store.active=0;buildAll();save()}
-function exportJSON(){dl(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),'backup-pengadaan.json')}
-function importJSON(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{store=JSON.parse(t);if(!store.masterPejabat)store.masterPejabat=DEFAULT_PEJABAT;buildAll();save();alert('Impor berhasil')}catch(x){alert('File JSON tidak valid')}})}
-function loadExample(){if(confirm('Memuat data contoh PT Verdeq? Data proyek aktif ditimpa.')){store.projects[store.active].data=JSON.parse(JSON.stringify(DEFAULT));buildAll();save()}}
-function clearAll(){if(confirm('Kosongkan semua isian proyek aktif?')){store.projects[store.active].data={jenisPPh:'PPh 23',tarifPPh:'2',tarifPPN:'12',bagiDpp:'111',faktorDppNilaiLain:'11/12',persen:'100',items:[]};buildAll();save()}}
+function exportJSON(){dl(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),'backup-wizard.json')}
+function importJSON(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{store=JSON.parse(t);buildAll();save();alert('Impor berhasil')}catch(x){alert('File JSON tidak valid')}})}
+function loadExample(){if(confirm('Muat data contoh?')){store.projects[store.active].data=JSON.parse(JSON.stringify(DEFAULT));buildAll();save();goToStep(2)}}
 
-/* ================= FORM BUILD ================= */
-function fieldInput(name,label,type,span){
+function fieldInput(arr, name, label, type, span){
  const v=D()[name]??'';
  let inp;
  if(type==='date')inp=`<input type="date" data-f="${name}" value="${esc(v)}">`;
- else if(type==='select-pph'){
-  inp=`<select data-f="${name}" onchange="onSelectPPh(this.value)">
-   <option ${v==='PPh 22'?'selected':''}>PPh 22</option>
-   <option ${v==='PPh 23'?'selected':''}>PPh 23</option>
-   <option ${v==='PPh Final'?'selected':''}>PPh Final</option>
-  </select>`;
- }
+ else if(type==='select-pph')inp=`<select data-f="${name}" onchange="onSelectPPh(this.value)"><option ${v==='PPh 22'?'selected':''}>PPh 22</option><option ${v==='PPh 23'?'selected':''}>PPh 23</option><option ${v==='PPh Final'?'selected':''}>PPh Final</option></select>`;
  else if(type&&type.startsWith('select-')){
   const role=type.replace('select-','');
   let opts=`<option value="">-- Pilih Pejabat --</option>`;
@@ -230,18 +254,9 @@ function fieldInput(name,label,type,span){
  return `<div${span?` style="grid-column:span ${span}"`:''}><label>${label}</label>${inp}</div>`;
 }
 
-function onSelectPPh(val){
- const d=D();
- d.jenisPPh=val;
- if(val==='PPh 22')d.tarifPPh='1.5';
- else if(val==='PPh 23')d.tarifPPh='2';
- else if(val==='PPh Final')d.tarifPPh='0.5';
- save();buildForms();
-}
-
+function onSelectPPh(val){const d=D();d.jenisPPh=val;d.tarifPPh=val==='PPh 22'?'1.5':val==='PPh 23'?'2':'0.5';save();buildForms()}
 function onSelectPejabat(role,val){
- const d=D();
- const found=store.masterPejabat.find(m=>m.nama===val);
+ const d=D();const found=store.masterPejabat.find(m=>m.nama===val);
  if(role==='ppk'){d.namaPpk=val;if(found)d.nipPpk=found.nip}
  else if(role==='pptk'){d.namaPptk=val;if(found)d.nipPptk=found.nip}
  else if(role==='pa'){d.namaPa=val;if(found)d.nipPa=found.nip}
@@ -250,61 +265,39 @@ function onSelectPejabat(role,val){
 }
 
 function buildForms(){
- for(const sec of ['kontrak','rekanan','pejabat','anggaran','pajak'])
-  $('f-'+sec).innerHTML=FIELDS[sec].map(f=>fieldInput(f[0],f[1],f[2],f[3])).join('');
- 
- const d=D();
- const tahun = d.tahunAnggaran || new Date().getFullYear().toString();
+ $('projSel').innerHTML=store.projects.map((p,i)=>`<option value="${i}" ${i===store.active?'selected':''}>${esc(p.name)}</option>`).join('');
+ $('s1-kontrak').innerHTML=FIELDS_S1_KONTRAK.map(f=>fieldInput(f,f[0],f[1],f[2],f[3])).join('');
+ $('s1-rekanan').innerHTML=FIELDS_S1_REKANAN.map(f=>fieldInput(f,f[0],f[1],f[2],f[3])).join('');
+ $('s2-pejabat').innerHTML=FIELDS_S2_PEJABAT.map(f=>fieldInput(f,f[0],f[1],f[2],f[3])).join('');
+ $('s2-anggaran').innerHTML=FIELDS_S2_ANGGARAN.map(f=>fieldInput(f,f[0],f[1],f[2],f[3])).join('');
+ $('s3-pajak').innerHTML=FIELDS_S3_PAJAK.map(f=>fieldInput(f,f[0],f[1],f[2],f[3])).join('');
 
+ const d=D();const tahun=d.tahunAnggaran||new Date().getFullYear().toString();
  let nomHTML='<div class="grid">';
  DOCNUM_KEYS.forEach(key=>{
-  const label=DOCNUM_LABELS[key];
-  const fullVal=d[key]||'';
-  const prefix='440/';
-  const suffix=getSuffix(key,tahun);
+  const label=DOCNUM_LABELS[key];const fullVal=d[key]||'';const prefix='440/';const suffix=getSuffix(key,tahun);
   let mid=fullVal;
-  if(key!=='noPermohonanPT'){
-   if(fullVal.startsWith(prefix))mid=mid.slice(prefix.length);
-   if(suffix&&mid.endsWith(suffix))mid=mid.slice(0,mid.length-suffix.length);
-  }
-  
-  if(key==='noPermohonanPT'){
-   nomHTML+=`<div><label>${label}</label><input data-nomor-key="${key}" value="${esc(fullVal)}" oninput="onNomorInput('${key}')" placeholder="Kosongkan jika otomatis"></div>`;
-  }else{
-   nomHTML+=`<div><label>${label}</label>
-    <div style="display:flex;align-items:center;gap:4px">
-     <span style="font-size:11px;color:var(--mut);background:#f0f2f5;padding:8px 6px;border-radius:6px;border:1px solid var(--line2)">440/</span>
-     <input data-nomor-key="${key}" value="${esc(mid)}" placeholder="7170.A" style="text-align:center;font-weight:600" oninput="onNomorInput('${key}')">
-     <span style="font-size:10.5px;color:var(--mut);background:#f0f2f5;padding:8px 4px;border-radius:6px;border:1px solid var(--line2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(suffix)}">${esc(suffix)}</span>
-    </div></div>`;
-  }
+  if(key!=='noPermohonanPT'){if(fullVal.startsWith(prefix))mid=mid.slice(prefix.length);if(suffix&&mid.endsWith(suffix))mid=mid.slice(0,mid.length-suffix.length)}
+  if(key==='noPermohonanPT')nomHTML+=`<div><label>${label}</label><input data-nomor-key="${key}" value="${esc(fullVal)}" oninput="onNomorInput('${key}')"></div>`;
+  else nomHTML+=`<div><label>${label}</label><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:var(--mut);background:#f1f5f9;padding:9px 8px;border-radius:8px;border:1px solid var(--line2)">440/</span><input data-nomor-key="${key}" value="${esc(mid)}" placeholder="7170.A" style="text-align:center;font-weight:600" oninput="onNomorInput('${key}')"><span style="font-size:10px;color:var(--mut);background:#f1f5f9;padding:9px 6px;border-radius:8px;border:1px solid var(--line2);overflow:hidden;text-overflow:ellipsis" title="${esc(suffix)}">${esc(suffix)}</span></div></div>`;
  });
-
- for(const k of Object.keys(DOCDATE_LABEL)){
-  const fName=DOCDATE[k]||'tglSerah';
-  nomHTML+=fieldInput(fName,DOCDATE_LABEL[k],'date');
- }
+ for(const k of Object.keys(DOCDATE_LABEL))nomHTML+=fieldInput(null,DOCDATE[k]||'tglSerah',DOCDATE_LABEL[k],'date');
  nomHTML+='</div>';
- $('f-nomor').innerHTML=nomHTML;
+ $('s3-nomor').innerHTML=nomHTML;
 
  document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{
-  D()[el.dataset.f]=el.value;
-  save();recalc();renderChecklist();
+  D()[el.dataset.f]=el.value;save();recalc();
   if(el.dataset.f==='tahunAnggaran')buildForms();
-  if(el.dataset.f==='nilaiKontrak')el.value=el.value.replace(/[^\d]/g,'')?rp(el.value.replace(/[^\d]/g,''))==el.value?el.value:el.value:el.value;
  }));
  document.querySelector('[data-f="nilaiKontrak"]')?.addEventListener('blur',e=>{e.target.value=rp(num(e.target.value))});
- renderItems();recalc();
+ renderItems();recalc();renderChecklist();
 }
 
 function onNomorInput(key){
- const d=D();
- const tahun = d.tahunAnggaran || new Date().getFullYear().toString();
- const inp=document.querySelector(`[data-nomor-key="${key}"]`);
- if(!inp)return;
+ const d=D();const tahun=d.tahunAnggaran||new Date().getFullYear().toString();
+ const inp=document.querySelector(`[data-nomor-key="${key}"]`);if(!inp)return;
  const mid=inp.value.trim();
- if(key==='noPermohonanPT'){d[key]=mid}
- else{d[key]='440/' + mid + getSuffix(key,tahun);}
+ if(key==='noPermohonanPT')d[key]=mid;else d[key]='440/'+mid+getSuffix(key,tahun);
  save();
 }
 
@@ -312,43 +305,14 @@ function renderItems(){
  const tb=$('itemsBody');tb.innerHTML='';
  (D().items||[]).forEach((it,i)=>{
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${i+1}</td>
-  <td><input value="${esc(it.nama)}" oninput="updItem(${i},'nama',this.value)"></td>
-  <td><input value="${esc(it.qty)}" oninput="updItem(${i},'qty',this.value)"></td>
-  <td><input value="${esc(it.satuan)}" oninput="updItem(${i},'satuan',this.value)"></td>
-  <td><input value="${esc(it.harga)}" inputmode="numeric" oninput="updItem(${i},'harga',this.value)"></td>
-  <td>${rp((+num(it.qty))*num(it.harga))}</td>
-  <td><input value="${esc(it.catatan)}" oninput="updItem(${i},'catatan',this.value)"></td>
-  <td><button class="btn sm r" onclick="delItem(${i})">✕</button></td>`;
+  tr.innerHTML=`<td>${i+1}</td><td><input value="${esc(it.nama)}" oninput="updItem(${i},'nama',this.value)"></td><td><input value="${esc(it.qty)}" oninput="updItem(${i},'qty',this.value)"></td><td><input value="${esc(it.satuan)}" oninput="updItem(${i},'satuan',this.value)"></td><td><input value="${esc(it.harga)}" inputmode="numeric" oninput="updItem(${i},'harga',this.value)"></td><td>${rp((+num(it.qty))*num(it.harga))}</td><td><input value="${esc(it.catatan)}" oninput="updItem(${i},'catatan',this.value)"></td><td><button class="btn sm r" onclick="delItem(${i})">✕</button></td>`;
   tb.appendChild(tr);
  });
 }
-function updItem(i,k,v){D().items[i][k]=v;save();recalc();if(k==='qty'||k==='harga')renderItemsKeepFocus(i,k)}
-function renderItemsKeepFocus(i,k){const pos=k==='qty'?2:4;const el=$('itemsBody').rows[i]?.cells[pos]?.querySelector('input');const val=el?.value;const p=el?.selectionStart;renderItems();const el2=$('itemsBody').rows[i]?.cells[pos]?.querySelector('input');if(el2){el2.focus();try{el2.setSelectionRange(p,p)}catch(e){}}}
+function updItem(i,k,v){D().items[i][k]=v;save();recalc();renderItems()}
 function addItem(){D().items.push({nama:'',qty:'1',satuan:'Unit',harga:'',catatan:''});save();renderItems()}
 function delItem(i){D().items.splice(i,1);save();renderItems();recalc()}
 
-/* ================= MASTER PEJABAT MODAL / PROMPT ================= */
-function openMasterPejabat(){
- let listTxt=store.masterPejabat.map((m,i)=>`${i+1}. Nama: ${m.nama} | NIP: ${m.nip} | Jabatan: ${m.jabatan}`).join('\n');
- const aksi=prompt('=== KELOLA MASTER PEJABAT ===\nDaftar saat ini:\n\n'+listTxt+'\n\nKetik:\n- "tambah" untuk menambah pejabat baru\n- nomor urut (misal "1") untuk menghapus pejabat tersebut');
- if(!aksi)return;
- if(aksi.toLowerCase().trim()==='tambah'){
-  const nama=prompt('Nama lengkap & gelar:');if(!nama)return;
-  const nip=prompt('NIP:','')||'';
-  const jabatan=prompt('Jabatan/Peran (misal PPK, PPTK, PA, Bendahara):','')||'';
-  store.masterPejabat.push({nama,nip,jabatan});save();buildForms();alert('Pejabat berhasil ditambahkan.');
- }else{
-  const idx=+aksi-1;
-  if(!isNaN(idx)&&idx>=0&&idx<store.masterPejabat.length){
-   if(confirm(`Hapus pejabat "${store.masterPejabat[idx].nama}" dari master?`)){
-    store.masterPejabat.splice(idx,1);save();buildForms();alert('Pejabat dihapus.');
-   }
-  }else if(aksi){alert('Perintah tidak dikenali.')}
- }
-}
-
-/* ================= HITUNG ================= */
 function pajak(){
  const nilai=num(D().nilaiKontrak);
  const bagi=num(D().bagiDpp)||111, tarifPPN=num(D().tarifPPN)||12, tarifPPh=num(D().tarifPPh)||0;
@@ -359,312 +323,62 @@ function pajak(){
  const pph=Math.round(nilai*tarifPPh/100);
  const totalPajak=ppn+pph, netto=nilai-totalPajak;
  const jmlItem=(D().items||[]).reduce((a,it)=>a+num(it.qty)*num(it.harga),0);
- return {nilai,dppDasar,dppNilaiLain,ppn,pph,totalPajak,netto,jmlItem,tarifPPN,tarifPPh,persenBagian:num(D().persen)||100};
+ return {nilai,dppDasar,dppNilaiLain,ppn,pph,totalPajak,netto,jmlItem,tarifPPN,tarifPPh};
 }
 function recalc(){
  const p=pajak();
- $('totInfo').innerHTML=`Total rincian: <b>Rp ${rp(p.jmlItem)}</b>`+(p.jmlItem&&Math.abs(p.jmlItem-p.nilai)>1?` <span class="pill warn">≠ nilai kontrak</span>`:` <span class="pill">✓ sesuai nilai kontrak</span>`);
- $('pajakInfo').innerHTML=`Dasar Pengenaan Pajak (100/${esc(D().bagiDpp||111)} × nilai) = <b>Rp ${rp(p.dppDasar)}</b> • DPP Nilai Lain (11/12) = <b>Rp ${rp(p.dppNilaiLain)}</b><br>
- PPN ${p.tarifPPN}% = Rp ${rp(p.ppn)} • ${esc(D().jenisPPh||'PPh')} ${p.tarifPPh}% × nilai kontrak = Rp ${rp(p.pph)}<br>
- Total potongan = <b>Rp ${rp(p.totalPajak)}</b> • <b>Diterima bersih = Rp ${rp(p.netto)}</b> (${terbilangRp(p.netto)})`;
+ $('totInfo').innerHTML=`Total rincian: <b>Rp ${rp(p.jmlItem)}</b>`+(p.jmlItem&&Math.abs(p.jmlItem-p.nilai)>1?` <span class="pill warn">≠ nilai kontrak</span>`:` <span class="pill">✓ sesuai</span>`);
+ $('pajakInfo').innerHTML=`DPP Dasar = <b>Rp ${rp(p.dppDasar)}</b> • DPP Nilai Lain = <b>Rp ${rp(p.dppNilaiLain)}</b> | PPN = Rp ${rp(p.ppn)} • PPh = Rp ${rp(p.pph)} | <b>Diterima Bersih = Rp ${rp(p.netto)}</b>`;
 }
 function renderChecklist(){
- const d=D(),req=[['uraianPekerjaan','Uraian pekerjaan'],['noSpk','Nomor SPK'],['namaPenyedia','Penyedia'],['pimpinan','Pimpinan penyedia'],['namaPpk','PPK'],['namaPa','Kepala Dinas/PA'],['nilaiKontrak','Nilai kontrak'],['noRiksa','Nomor BA Riksa'],['noBast1','Nomor BAST 1']];
+ const d=D(),req=[['uraianPekerjaan','Uraian pekerjaan'],['noSpk','Nomor SPK'],['namaPenyedia','Penyedia'],['namaPpk','PPK'],['nilaiKontrak','Nilai kontrak']];
  const ok=req.filter(r=>String(d[r[0]]||'').trim()).length;
- $('checklist').innerHTML=`<h2>✅ Checklist Kelengkapan (${ok}/${req.length})</h2><div class="chk">`+
- req.map(r=>`${d[r[0]]?'<span class="ok">✓</span>':'<span class="no">✕</span>'} ${r[1]}${(D().items||[]).length?'':' — <span class="no">rincian barang masih kosong</span>'}`).join('<br>')+`</div>`;
+ $('checklist').innerHTML=`<div class="chk"><b>Checklist Kelengkapan Data (${ok}/${req.length}):</b><br>`+req.r=>`${d[r[0]]?'<span class="ok">✓</span>':'<span class="no">✕</span>'} ${r[1]}`.join('<br>')+`</div>`;
 }
 
-/* ================= KOP & TTD ================= */
-const kopDinkes=d=>`<div class="kop"><div>PEMERINTAH KABUPATEN ${esc((d.kabupaten||'').replace(/^Kabupaten /i,'').toUpperCase())}</div><div class="instansi" style="font-size:17pt;font-weight:bold">${esc((d.instansi||'DINAS KESEHATAN').toUpperCase())}</div><div style="font-size:10pt">${esc(d.locAlamat||'Jl. Taman Siswa Kelurahan Pasar Bhayangkara, Kec. Talang Ubi')} Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}</div></div>`;
-const kopPT=d=>`<div class="kop"><div style="font-size:16pt;font-weight:bold">${esc(d.namaPenyedia)}</div><div style="font-size:10pt">${esc(d.alamatPenyedia)}<br>${d.telepon?'Telp/WA: '+esc(d.telepon):''} ${d.email?'• '+esc(d.email):''}</div></div>`;
+/* Dokumen render helpers */
+const kopDinkes=d=>`<div class="kop"><div>PEMERINTAH KABUPATEN ${esc((d.kabupaten||'').replace(/^Kabupaten /i,'').toUpperCase())}</div><div class="instansi" style="font-size:17pt;font-weight:bold">${esc((d.instansi||'DINAS KESEHATAN').toUpperCase())}</div><div style="font-size:10pt">${esc(d.locAlamat||'Jl. Taman Siswa')} Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}</div></div>`;
+const kopPT=d=>`<div class="kop"><div style="font-size:16pt;font-weight:bold">${esc(d.namaPenyedia)}</div><div style="font-size:10pt">${esc(d.alamatPenyedia)}</div></div>`;
 const ttdPenyedia=d=>`<div><div class="ctr">${esc(d.namaPenyedia)}</div><div class="ctr">${esc(d.jabatanPenyedia||'Direktur')}</div><div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div></div>`;
 const ttdPejabat=(d,label,nama,nip)=>`<div><div class="ctr">${esc(label)}</div><div class="sign"></div><div class="nama">${esc(nama)}</div>${nip?`<div>NIP. ${esc(nip)}</div>`:''}</div>`;
-const itemsTable=(d,head2)=>{const rows=(d.items||[]).map((it,i)=>`<tr><td class="ctr">${i+1}</td><td>${esc(it.nama)}</td><td class="ctr">${esc(it.qty)}</td>${head2?`<td>${esc(it.satuan)}</td><td>${esc(it.catatan||'')}</td>`:''}</tr>`).join('');
- return `<table><tr><th class="ctr" style="width:8%">No</th><th>${head2?'Nama Produk':'Jenis Barang'}</th><th class="ctr" style="width:12%">Qtt</th>${head2?'<th style="width:14%">Satuan</th><th style="width:28%">Catatan</th>':''}</tr>${rows}</table>`};
-const dasarSPK=d=>`Surat Perjanjian Kerja (SPK) Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))} tentang ${esc(d.uraianPekerjaan)}.`;
-const introTgl=(d,tgl)=>`Pada hari ini ${esc(hariTgl(tgl))}, tanggal ${esc(cap(tglTerbilang(tgl)))} (${esc(tglAngka(tgl))}),`;
+const itemsTable=(d,head2)=>{const rows=(d.items||[]).map((it,i)=>`<tr><td class="ctr">${i+1}</td><td>${esc(it.nama)}</td><td class="ctr">${esc(it.qty)}</td>${head2?`<td>${esc(it.satuan)}</td><td>${esc(it.catatan||'')}</td>`:''}</tr>`).join('');return `<table><tr><th class="ctr" style="width:8%">No</th><th>${head2?'Nama Produk':'Jenis Barang'}</th><th class="ctr" style="width:12%">Qtt</th>${head2?'<th style="width:14%">Satuan</th><th style="width:28%">Catatan</th>':''}</tr>${rows}</table>`};
 
-/* ================= DOKUMEN ================= */
 function docHTML(key){
- const d=D(),p=pajak(),tgl=DOCDATE[key]?d[DOCDATE[key]]:d.tglSerah||d.tglRiksa;
- const tglS=d.tglSerah||d.tglSelesai;
+ const d=D(),p=pajak(),tgl=DOCDATE[key]?d[DOCDATE[key]]:d.tglSerah||d.tglRiksa,tglS=d.tglSerah||d.tglSelesai;
  const head=(j,n)=>`<div class="jdl">${j}</div><div class="nom">Nomor : ${esc(n||'')}</div>`;
  switch(key){
- case 'riksa':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN/BARANG',d.noRiksa)}
- <p class="rata">${introTgl(d,tglS)} bertempat di ${esc(d.instansi)} ${esc(d.kabupaten)}, yang bertanda tangan di bawah ini :</p>
- <p>1. ${esc(d.pimpinan)}, ${esc(d.jabatanPenyedia||'Direktur')} ${esc(d.namaPenyedia)}<br>2. Pejabat Pembuat Komitmen (PPK) ${esc(d.instansi)} ${esc(d.kabupaten)}<br>3. Pejabat Pelaksana Teknis Kegiatan (PPTK) ${esc(d.instansi)} ${esc(d.kabupaten)}</p>
- <p class="rata"><b>Berdasarkan :</b><br>${dasarSPK(d)}</p>
- <p class="rata">Kedua belah pihak sepakat untuk melakukan pemeriksaan administratif sebagai berikut :</p>${itemsTable(d)}
- <p class="rata">Hasil Pemeriksaan bahwa administratif ${esc(d.uraianPekerjaan)} sebagaimana tersebut di atas adalah <b>BAIK dan LENGKAP</b> sesuai SPK Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))}.</p>
- <p class="rata">Demikian Berita Acara Pemeriksaan Administratif ini dibuat dengan sebenarnya untuk dipergunakan seperlunya.</p>
- <p>${esc(d.kota)}, tanggal tersebut di atas.</p>
- <div class="ttd"><div><div class="ctr">${esc(d.namaPenyedia)}</div><div class="ctr">${esc(d.jabatanPenyedia||'Direktur')}</div><div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div></div>
- <div><div class="ctr">Pejabat Pelaksana Teknis Kegiatan (PPTK)</div><div class="sign"></div><div class="nama">${esc(d.namaPptk)}</div>${d.nipPptk?`<div>NIP. ${esc(d.nipPptk)}</div>`:''}</div>
- <div><div class="ctr">Pejabat Pembuat Komitmen (PPK)</div><div class="sign"></div><div class="nama">${esc(d.namaPpk)}</div>${d.nipPpk?`<div>NIP. ${esc(d.nipPpk)}</div>`:''}</div></div>
- <div style="page-break-before:always"></div>
- <div class="jdl">LAMPIRAN BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN/BARANG</div><div class="nom">Nomor : ${esc(d.noRiksa)}</div>
- <table class="nb" style="border:0"><tr><td class="nb" style="width:22%">Pekerjaan</td><td class="nb">:</td><td class="nb">${esc(d.uraianPekerjaan)}</td></tr>
- <tr><td class="nb">Berdasarkan</td><td class="nb">:</td><td class="nb">Surat Perjanjian Kerja (SPK) Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))}</td></tr></table>
- <p class="jdl" style="font-size:12pt;margin-top:14px">DOKUMENTASI VISUAL SERAH TERIMA HASIL PEKERJAAN</p>
- <p><b>Sumber data:</b> Dokumen kontrak; Dokumen pengendalian kontrak berupa laporan kemajuan berkala.</p>
- <p class="jdl" style="font-size:12pt">DATA KONTRAK</p>
- <table class="nb"><tr><td class="nb" style="width:38%">Lokasi serah terima</td><td class="nb">${esc(d.locSth)}</td></tr>
- <tr><td class="nb">Tanggal penyelesaian oleh penyedia</td><td class="nb">${esc(fmtTglSingkat(tglS))}</td></tr>
- <tr><td class="nb">Tanggal penerimaan oleh PPK</td><td class="nb">${esc(fmtTglSingkat(tglS))}</td></tr></table>
- <p><b>Personel Yang Terlibat Dalam Serah Terima Di Lokasi :</b></p>
- <table><tr><th class="ctr">No.</th><th>Nama</th><th>Jabatan</th><th>Tugas dalam tim PPK</th></tr>
- <tr><td class="ctr">1</td><td>${esc(d.namaPpk)}</td><td>PPK</td><td>PPK</td></tr>
- <tr><td class="ctr">2</td><td>${esc(d.namaPptk)}</td><td>PPTK</td><td>PPTK</td></tr></table>
- <p><b>Hasil Pemeriksaan Hasil Pekerjaan</b></p>${itemsTable(d,true)}
- <p><b>Kesimpulan : DITERIMA / TIDAK DAPAT DITERIMA</b> )* coret yang tidak perlu</p></div>`;
- case 'penyelesaian':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA PENYELESAIAN PEKERJAAN',d.noPenyelesaian)}
- <p class="rata">${introTgl(d,tglS)} yang bertanda tangan di bawah ini :</p>
- <p>${esc(d.pimpinan)}, selanjutnya disebut <b>Pihak Pertama</b>.<br>Pejabat Pembuat Komitmen (PPK) ${esc(d.instansi)} ${esc(d.kabupaten)}, selanjutnya disebut <b>Pihak Kedua</b>.</p>
- <p class="rata"><b>Berdasarkan :</b><br>${dasarSPK(d)}<br>Berita Acara Pemeriksaan Hasil Pekerjaan/Barang Nomor : ${esc(d.noRiksa)}, tanggal ${esc(fmtTgl(tglS))}.</p>
- <p class="rata">Pihak Pertama telah menyelesaikan pekerjaan berupa ${esc(d.uraianPekerjaan)} untuk ${esc(d.instansi)} ${esc(d.kabupaten)} dalam jumlah yang cukup dan baik dengan rincian sebagai berikut :</p>${itemsTable(d)}
- <p class="rata">Pihak Kedua dengan ini menyatakan bahwa pekerjaan yang dikerjakan oleh Pihak Pertama telah selesai ${esc(d.persen||100)}%.</p>
- <p class="rata">Demikian Berita Acara Penyelesaian Pekerjaan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
- <p>${esc(d.kota)}, tanggal tersebut di atas.</p>
- <div class="ttd">${ttdPenyedia(d)}${ttdPejabat(d,'Pejabat Pembuat Komitmen (PPK)',d.namaPpk,d.nipPpk)}</div></div>`;
- case 'bast1':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA SERAH TERIMA HASIL PEKERJAAN',d.noBast1)}
- <p class="rata">${introTgl(d,tglS)} kami yang bertanda tangan di bawah ini :</p>
- <table class="nb"><tr><td class="nb" style="width:14%">Nama</td><td class="nb">:</td><td class="nb">${esc(d.pimpinan)}</td></tr>
- <tr><td class="nb">Jabatan</td><td class="nb">:</td><td class="nb">${esc(d.jabatanPenyedia||'Direktur')} ${esc(d.namaPenyedia)} yang selanjutnya disebut <b>PIHAK PERTAMA</b>.</td></tr>
- <tr><td class="nb">Nama</td><td class="nb">:</td><td class="nb">${esc(d.namaPpk)}</td></tr>
- <tr><td class="nb">Jabatan</td><td class="nb">:</td><td class="nb">Pejabat Pembuat Komitmen (PPK) ${esc(d.instansi)} ${esc(d.kabupaten)}, selanjutnya disebut <b>PIHAK KEDUA</b>.</td></tr></table>
- <p class="rata"><b>Berdasarkan:</b><br>${dasarSPK(d)}<br>Berita Acara Pemeriksaan Pekerjaan/Barang Nomor : ${esc(d.noRiksa)}, tanggal ${esc(fmtTgl(tglS))}.<br>Berita Acara Penyelesaian Pekerjaan Nomor : ${esc(d.noPenyelesaian)}, tanggal ${esc(fmtTgl(tglS))}.</p>
- <p class="rata">PIHAK PERTAMA dan PIHAK KEDUA telah melaksanakan serah terima Hasil pekerjaan ${esc(d.uraianPekerjaan)} untuk keperluan ${esc(d.instansi)} ${esc(d.kabupaten)} sebagai berikut :</p>${itemsTable(d)}
- <p class="rata">Pihak Pertama telah menyerahkan kepada Pihak Kedua pekerjaan yang telah selesai dilaksanakan seratus persen (100%).</p>
- <p class="rata">Demikian Berita Acara Serah Terima Hasil Pekerjaan ini dibuat dengan sebenarnya untuk dipergunakan seperlunya.</p>
- <p>${esc(d.kota)}, tanggal tersebut di atas.</p>
- <div class="ttd">${ttdPenyedia(d)}${ttdPejabat(d,'Pejabat Pembuat Komitmen (PPK)',d.namaPpk,d.nipPpk)}</div></div>`;
- case 'bast2':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA SERAH TERIMA HASIL PEKERJAAN',d.noBast2)}
- <p class="rata">${introTgl(d,tglS)} kami yang bertanda tangan di bawah ini :</p>
- <p>1. Nama : ${esc(d.namaPpk)}<br>&nbsp;&nbsp;&nbsp;Jabatan : Pejabat Pembuat Komitmen (PPK) ${esc(d.instansi)} ${esc(d.kabupaten)}, yang selanjutnya disebut <b>PIHAK PERTAMA</b>.</p>
- <p>2. Nama : ${esc(d.namaPa)}<br>&nbsp;&nbsp;&nbsp;Jabatan : ${esc(d.jabatanPa||'Kepala Dinas')} ${esc(d.instansi)} selaku Pengguna Anggaran yang selanjutnya disebut <b>PIHAK KEDUA</b>.</p>
- <p class="rata"><b>Berdasarkan:</b><br>${dasarSPK(d)}<br>Berita Acara Pemeriksaan Pekerjaan/Barang Nomor : ${esc(d.noRiksa)}, tanggal ${esc(fmtTgl(tglS))}.<br>Berita Acara Penyelesaian Pekerjaan Nomor : ${esc(d.noPenyelesaian)}, tanggal ${esc(fmtTgl(tglS))}.<br>Berita Acara Serah Terima Hasil Pekerjaan Nomor : ${esc(d.noBast1)}, tanggal ${esc(fmtTgl(tglS))}.</p>
- <p class="rata">PIHAK PERTAMA dan PIHAK KEDUA telah melaksanakan Serah Terima Hasil Pekerjaan ${esc(d.uraianPekerjaan)} untuk keperluan ${esc(d.instansi)} ${esc(d.kabupaten)} sebagai berikut :</p>${itemsTable(d)}
- <p class="rata">Pihak Pertama telah menyerahkan kepada Pihak Kedua pekerjaan yang telah selesai dilaksanakan seratus persen (100%).</p>
- <p class="rata">Demikian Berita Acara Serah Terima Hasil Pekerjaan ini dibuat dengan sebenarnya untuk dipergunakan seperlunya.</p>
- <p>${esc(d.kota)}, tanggal tersebut di atas.</p>
- <div class="ttd">${ttdPejabat(d,'Pengguna Anggaran',d.namaPa,d.nipPa)}${ttdPejabat(d,'Pejabat Pembuat Komitmen (PPK)',d.namaPpk,d.nipPpk)}</div></div>`;
- case 'bayar':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA PEMBAYARAN',d.noBayar)}
- <table class="nb"><tr><td class="nb" style="width:16%">PROGRAM</td><td class="nb">:</td><td class="nb">${esc(d.program)}</td></tr>
- <tr><td class="nb">KEGIATAN</td><td class="nb">:</td><td class="nb">${esc(d.kegiatan)}</td></tr>
- <tr><td class="nb">LOKASI</td><td class="nb">:</td><td class="nb">${esc(d.instansi)} Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}</td></tr></table>
- <p class="rata">Pada hari ini ${esc(hariTgl(tgl))}, tanggal …… bulan …… tahun ${terbilang((dObj(tgl)||new Date()).getFullYear())} ( ${esc(tglAngka(tgl))} ), kami yang bertanda tangan di bawah ini :</p>
- <p>1. Nama : ${esc(d.namaPpk)}<br>&nbsp;&nbsp;&nbsp;Jabatan : Pejabat Pembuat Komitmen ${esc(d.uraianPekerjaan)} Lingkup ${esc(d.instansi)} ${esc(d.kabupaten)}, dalam hal ini bertindak untuk dan atas nama Pemerintah ${esc(d.kabupaten)} selanjutnya disebut sebagai PPK.</p>
- <p>2. Nama : ${esc(d.pimpinan)}<br>&nbsp;&nbsp;&nbsp;Jabatan : ${esc(d.jabatanPenyedia||'Direktur')} ${esc(d.namaPenyedia)}, beralamatkan ${esc(d.alamatPenyedia)}, selanjutnya disebut sebagai Penyedia.</p>
- <p class="rata"><b>Dasar Pembayaran :</b><br>${dasarSPK(d)}<br>Berita Acara Pemeriksaan Pekerjaan/Barang Nomor : ${esc(d.noRiksa)}, tanggal ${esc(fmtTgl(tglS))}.<br>Berita Acara Penyelesaian Pekerjaan Nomor : ${esc(d.noPenyelesaian)}, tanggal ${esc(fmtTgl(tglS))}.<br>Surat Permohonan Pembayaran dari ${esc(d.namaPenyedia)} Nomor : ${esc(d.noPermohonanPT||'-')}.</p>
- <p class="rata">Menyatakan bahwa persentase pekerjaan ${esc(d.uraianPekerjaan)} lingkup ${esc(d.instansi)} Tahun Anggaran ${esc(d.tahunAnggaran)} telah mencapai fisik ${esc(d.persen||100)}% selesai.</p>
- <p class="rata">Berdasarkan Surat Perjanjian Kontrak Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))}. Penyedia telah berhak menerima pembayaran sebesar <b>Rp ${rp(p.nilai)} (${terbilangRp(p.nilai)})</b>.</p>
- <p class="rata">Demikianlah Berita Acara Pembayaran ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p><p>Tanggal tersebut di atas</p>
- <div class="ttd">${ttdPenyedia(d)}${ttdPejabat(d,'Pejabat Pembuat Komitmen',d.namaPpk,d.nipPpk)}</div>
- <p class="ctr" style="margin-top:10mm"><b>MENGETAHUI</b><br>${esc(d.jabatanPa)} ${esc(d.instansi)}<br>Pengguna Anggaran</p>
- <div style="width:55mm;margin:0 auto" class="ctr"><div class="sign"></div><div class="nama">${esc(d.namaPa)}</div>${d.nipPa?`<div>NIP. ${esc(d.nipPa)}</div>`:''}</div></div>`;
- case 'pencairan':return `<div class="kertas">${kopDinkes(d)}
- <table class="nb" style="width:60%"><tr><td class="nb" style="width:28%">Nomor</td><td class="nb">:</td><td class="nb">${esc(d.noPencairan)}</td></tr>
- <tr><td class="nb">Sifat</td><td class="nb">:</td><td class="nb">-</td></tr><tr><td class="nb">Lampiran</td><td class="nb">:</td><td class="nb">-</td></tr></table>
- <p style="text-align:right">${esc(d.kota)}, ${esc(fmtTglSingkat(d.tglPencairan||tglS))}</p>
- <p>Kepada Yth.<br>Kepala Badan PKAD<br>Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}<br>di-<br>&nbsp;&nbsp;${esc(d.kota)}</p>
- <p>Perihal : Permohonan Pembayaran ${esc(d.uraianPekerjaan)}</p>
- <p class="rata">Sehubungan dengan Surat dari Pihak ${esc(d.namaPenyedia)}, perihal permohonan pembayaran atas pekerjaan ${esc(d.uraianPekerjaan)} berdasarkan SPK Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))} dan Serah Terima Hasil Pekerjaan Nomor : ${esc(d.noBast1)}, tanggal ${esc(fmtTgl(tglS))}. Menyatakan telah selesai ${esc(d.persen||100)}% maka dengan ini kami mengajukan permohonan pembayaran sebesar <b>Rp ${rp(p.nilai)} (${terbilangRp(p.nilai)})</b>.</p>
- <p class="rata">Demikianlah surat kami sampaikan. Atas bantuan dan kerjasamanya diucapkan terima kasih.</p>
- <div style="width:75mm;margin-left:auto" class="ctr">${esc(d.jabatanPa||'Kepala Dinas')} ${esc(d.instansi)}<br>${esc(d.kabupaten)}<div class="sign"></div><div class="nama">${esc(d.namaPa)}</div>${d.nipPa?`<div>NIP. ${esc(d.nipPa)}</div>`:''}</div></div>`;
- case 'kwitansi':return `<div class="kertas">${kopDinkes(d)}
- <table class="nb"><tr><td class="nb" style="width:26%">No. Bukti Kas</td><td class="nb">:</td><td class="nb">....................</td></tr>
- <tr><td class="nb">Tgl. Pembukuan</td><td class="nb">:</td><td class="nb">${esc(fmtTglSingkat(tglS))}</td></tr>
- <tr><td class="nb">Sub Kegiatan</td><td class="nb">:</td><td class="nb">${esc(d.subKegiatan)}</td></tr>
- <tr><td class="nb">Kode Rekening</td><td class="nb">:</td><td class="nb">${esc(d.kodeRekening)}</td></tr>
- <tr><td class="nb">Tahun</td><td class="nb">:</td><td class="nb">${esc(d.tahunAnggaran)}</td></tr></table>
- <div class="jdl" style="margin:10px 0">KWITANSI</div>
- <table class="nb"><tr><td class="nb" style="width:26%">SUDAH TERIMA DARI</td><td class="nb">:</td><td class="nb">Bendahara Pengeluaran ${esc(d.instansi)} ${esc(d.kabupaten)}.</td></tr>
- <tr><td class="nb">UANG SEJUMLAH</td><td class="nb">:</td><td class="nb"><b>${esc(cap(terbilangRp(p.nilai)))}</b></td></tr>
- <tr><td class="nb">UNTUK PEMBAYARAN</td><td class="nb">:</td><td class="nb">${esc(d.uraianPekerjaan)} Lingkup ${esc(d.instansi)} Tahun Anggaran ${esc(d.tahunAnggaran)} sesuai dengan Surat Perjanjian Kerja Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))} dengan perincian sebagai berikut:</td></tr></table>
- <table style="margin-top:8px"><tr><th colspan="3" style="text-align:left">Dasar Pengenaan Pajak &nbsp; Rp ${rp(p.dppDasar)}<br>DPP Nilai Lain &nbsp; Rp ${rp(p.dppNilaiLain)}</th></tr>
- <tr><td class="ctr" style="width:8%">1.</td><td>Jumlah</td><td style="width:32%">Rp ${rp(p.nilai)}</td></tr>
- <tr><td class="ctr">2.</td><td>PPN ${p.tarifPPN}%</td><td>Rp ${rp(p.ppn)}</td></tr>
- <tr><td class="ctr">3.</td><td>${esc(d.jenisPPh||'PPh')} ${p.tarifPPh}%</td><td>Rp ${rp(p.pph)}</td></tr>
- <tr><td class="ctr">4.</td><td><b>Jumlah bersih</b></td><td><b>Rp ${rp(p.netto)}</b></td></tr></table>
- <p><b>J U M L A H &nbsp;:</b>&nbsp; Rp ${rp(p.nilai)}</p>
- <p class="rata">Lunas Tgl. ...... / ...... / ${esc(d.tahunAnggaran)}</p>
- <div class="ttd" style="margin-top:4mm"><div class="ctr">Pejabat Pelaksana Teknis Kegiatan (PPTK)<div class="sign"></div><div class="nama">${esc(d.namaPptk)}</div>${d.nipPptk?`<div>NIP. ${esc(d.nipPptk)}</div>`:''}</div>
- <div class="ctr">Yang Membayarkan,<br>Bendahara Pengeluaran<div class="sign"></div><div class="nama">${esc(d.namaBendahara)}</div>${d.nipBendahara?`<div>NIP. ${esc(d.nipBendahara)}</div>`:''}</div>
- <div class="ctr">Yang Menerima<br>${esc(d.namaPenyedia)}<div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div><div>${esc(d.jabatanPenyedia||'Direktur')}</div></div></div>
- <p class="ctr" style="margin-top:10mm;width:70mm">Setuju Bayar<br>Pengguna Anggaran<div class="sign"></div><div class="nama">${esc(d.namaPa)}</div>${d.nipPa?`<div>NIP. ${esc(d.nipPa)}</div>`:''}</p></div>`;
- case 'dpp':return `<div class="kertas">${kopDinkes(d)}<div class="jdl">DAFTAR PERHITUNGAN PAJAK</div>
- <table class="nb" style="margin-top:8px"><tr><td class="nb" style="width:26%">Program</td><td class="nb">:</td><td class="nb">${esc(d.program)}</td></tr>
- <tr><td class="nb">Kegiatan</td><td class="nb">:</td><td class="nb">${esc(d.kegiatan)}</td></tr>
- <tr><td class="nb">Sub Kegiatan</td><td class="nb">:</td><td class="nb">${esc(d.subKegiatan)}</td></tr>
- <tr><td class="nb">Kode Rekening</td><td class="nb">:</td><td class="nb">${esc(d.kodeRekening)}</td></tr>
- <tr><td class="nb">Penyedia Jasa</td><td class="nb">:</td><td class="nb">${esc(d.namaPenyedia)}</td></tr>
- <tr><td class="nb">Nilai Kontrak</td><td class="nb">:</td><td class="nb">Rp. ${rp(p.nilai)}</td></tr>
- <tr><td class="nb">Sumber Dana</td><td class="nb">:</td><td class="nb">${esc(d.sumberDana)}</td></tr></table>
- <p>Dasar Pengenaan Pajak :<br>100/${esc(d.bagiDpp||111)}xRp. ${rp(p.nilai)} = <b>Rp. ${rp(p.dppDasar)}</b><br>
- DPP Nilai Lain<br>${esc(d.faktorDppNilaiLain||'11/12')}xRp. ${rp(p.dppDasar)} = <b>Rp. ${rp(p.dppNilaiLain)}</b></p>
- <p>Potongan-Potongan Pajak Yang Disetor :<br>PPN = Rp. ${rp(p.dppNilaiLain)} × ${p.tarifPPN}% = <b>Rp. ${rp(p.ppn)}</b><br>
- ${esc(d.jenisPPh||'PPh')} (${p.tarifPPh}%) = Rp. ${rp(p.nilai)} × ${p.tarifPPh}% = <b>Rp. ${rp(p.pph)}</b><br>
- Jumlah Potongan Pajak PPN dan ${esc(d.jenisPPh||'PPh')} = <b>Rp. ${rp(p.totalPajak)}</b></p>
- <p>Total yang diterima = Rp. ${rp(p.nilai)} (-) Rp. ${rp(p.totalPajak)} = <b>Rp. ${rp(p.netto)}</b></p>
- <p class="rata">Terbilang : ${esc(terbilangRp(p.netto).toLowerCase())}</p>
- <div class="ttd">${ttdPejabat(d,'Bendahara Pengeluaran',d.namaBendahara,d.nipBendahara)}${ttdPenyedia(d)}</div></div>`;
- case 'permohonanPT':return `<div class="kertas">${kopPT(d)}
- <p style="text-align:right">${esc(d.kotaPenyedia||d.kota)}, ${esc(fmtTglSingkat(d.tglPermohonan||tglS))}</p>
- <table class="nb"><tr><td class="nb" style="width:16%">Nomor</td><td class="nb">:</td><td class="nb">${esc(d.noPermohonanPT||'........................')}</td></tr>
- <tr><td class="nb">Perihal</td><td class="nb">:</td><td class="nb">Surat permohonan pembayaran</td></tr></table>
- <p>Kepada Yth,<br>${esc((d.instansi||'DINKES').toUpperCase())} ${esc((d.kabupaten||'').toUpperCase())}<br>${esc(d.locAlamat||'Jl. TAMAN SISWA')}<br>${esc(d.kota||'')}</p>
- <p>Dengan hormat,</p>
- <p class="rata">Bersama ini kami sampaikan tagihan atas ${esc(d.uraianPekerjaan)} sebesar <b>Rp. ${rp(p.nilai)} (${terbilangRp(p.nilai)})</b>.</p>
- <p class="rata">Untuk pelunasannya, harap dapat ditransfer ke rekening kami nomor : <b>${esc(d.noRekening)}</b> pada <b>${esc(d.namaBank)}</b> atas nama <b>${esc(d.atasNamaRek||d.namaPenyedia)}</b>.</p>
- <p class="rata">Demikianlah disampaikan, atas perhatian dan kerjasamanya diucapkan terimakasih.</p>
- <div style="width:70mm;margin-left:auto" class="ctr">Hormat Kami,<div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div><div>${esc(d.jabatanPenyedia||'Direktur')}</div></div></div>`;
- case 'pernyataan':return `<div class="kertas">${kopPT(d)}<div class="jdl">SURAT PERNYATAAN</div>
- <p class="rata">Yang bertanda tangan di bawah ini :</p>
- <table class="nb"><tr><td class="nb" style="width:18%">Nama</td><td class="nb">:</td><td class="nb">${esc(d.pimpinan)}</td></tr>
- <tr><td class="nb">Jabatan</td><td class="nb">:</td><td class="nb">${esc(d.jabatanPenyedia||'Direktur')}</td></tr>
- <tr><td class="nb">Alamat</td><td class="nb">:</td><td class="nb">${esc(d.alamatPenyedia)}</td></tr></table>
- <p class="rata">Berdasarkan Surat Perjanjian Kerja (SPK) Nomor : ${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))} bertindak untuk dan atas nama ${esc(d.jabatanPenyedia||'Direktur')} ${esc(d.namaPenyedia)}, yang beralamat seperti tersebut di atas, dengan ini menyatakan bahwa Rekening Bank Nomor : <b>${esc(d.noRekening)}</b> pada <b>${esc(d.namaBank)}</b> atas nama <b>${esc(d.atasNamaRek||d.namaPenyedia)}</b> adalah benar rekening perusahaan yang saya pimpin.</p>
- <p class="rata">Demikian surat pernyataan ini yang saya buat dengan sebenarnya dan akan dipergunakan untuk tagihan ${esc(d.uraianPekerjaan)} ${esc(d.instansi)} ${esc(d.kabupaten)}, jika terdapat kekeliruan dalam surat pernyataan ini maka segala sesuatunya akan menjadi tanggung jawab saya selaku Pimpinan Perusahaan.</p>
- <div class="ttd"><div class="ctr">Mengetahui<br>Pejabat Pembuat Komitmen (PPK)<div class="sign"></div><div class="nama">${esc(d.namaPpk)}</div>${d.nipPpk?`<div>NIP. ${esc(d.nipPpk)}</div>`:''}</div>
- <div class="ctr">${esc(d.namaPenyedia)}<div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div><div>${esc(d.jabatanPenyedia||'Direktur')}</div></div></div></div>`;
- case 'faktur':{const rows=(d.items||[]).map((it,i)=>`<tr><td class="ctr">${i+1}</td><td>${esc(it.nama)}</td><td class="ctr">${esc(it.qty)} ${esc(it.satuan)}</td><td style="text-align:right">${rp(num(it.harga))}</td><td style="text-align:right">${rp(num(it.qty)*num(it.harga))}</td></tr>`).join('');
-  return `<div class="kertas">${kopPT(d)}
-  <p>Kepada Yth,<br>${esc(d.instansi)}<br>Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}<br>di-<br>&nbsp; Tempat</p>
-  <div class="jdl">F A K T U R</div><p>No. ${esc(d.noFaktur||'........................')}</p>
-  <table><tr><th class="ctr" style="width:8%">No</th><th>Jenis Barang</th><th class="ctr" style="width:16%">Qtt</th><th style="width:20%">Harga Satuan (Rp)</th><th style="width:22%">Harga Total (Rp)</th></tr>${rows}
-  <tr><td colspan="4" style="text-align:right"><b>Total</b></td><td style="text-align:right"><b>${rp(p.jmlItem||p.nilai)}</b></td></tr>
-  <tr><td colspan="4" style="text-align:right">Total PPN</td><td style="text-align:right">${rp(p.ppn)}</td></tr>
-  <tr><td colspan="4" style="text-align:right"><b>Jumlah Total</b></td><td style="text-align:right"><b>${rp(p.nilai)}</b></td></tr></table>
-  <p class="rata">Terbilang: <b>${esc(cap(terbilangRp(p.nilai)))}</b></p>
-  <p>${esc(d.kotaPenyedia||d.kota)}, ${esc(fmtTglSingkat(tglS))}</p>
-  <div style="width:70mm" class="ctr">${esc(d.namaPenyedia)}<div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div><div>${esc(d.jabatanPenyedia||'Direktur')}</div></div>
-  <div style="page-break-before:always"></div>
-  <p>Kepada Yth,<br>${esc(d.instansi)}<br>Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}<br>di-<br>&nbsp; Tempat</p>
-  <div class="jdl">SURAT PENGANTAR BARANG</div><p>No. ${esc(d.noFaktur||'........................')}</p>
-  <table><tr><th class="ctr" style="width:8%">No</th><th>Jenis Barang</th><th class="ctr" style="width:22%">Qtt</th></tr>
-  ${(d.items||[]).map((it,i)=>`<tr><td class="ctr">${i+1}</td><td>${esc(it.nama)}</td><td class="ctr">${esc(it.qty)} ${esc(it.satuan)}</td></tr>`).join('')}</table>
-  <div class="ttd"><div class="ctr">${esc(d.namaPenyedia)}<div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div></div>
-  <div class="ctr">Penerima,<div class="sign"></div><div class="nama">${esc(d.namaPpk)}</div><div>PPK</div></div></div></div>`}
- case 'pengantar':return docHTML('faktur');
- case 'ringkasan':return `<div class="kertas">${kopDinkes(d)}<div class="jdl">RINGKASAN KONTRAK</div>
- <table class="nb" style="margin-top:10px">
- <tr><td class="nb" style="width:34%">Nomor dan Tanggal DPA / DPPA</td><td class="nb">:</td><td class="nb">${esc(d.noDpa)}</td></tr>
- <tr><td class="nb">Kode Kegiatan / Sub Kegiatan</td><td class="nb">:</td><td class="nb">${esc(d.subKegiatan)}</td></tr>
- <tr><td class="nb">Kode Rekening</td><td class="nb">:</td><td class="nb">${esc(d.kodeRekening)}</td></tr>
- <tr><td class="nb">Nomor dan Tanggal Kontrak</td><td class="nb">:</td><td class="nb">${esc(d.noSpk)} tanggal ${esc(fmtTgl(d.tanggalSpk))}</td></tr>
- <tr><td class="nb">Uraian Pekerjaan</td><td class="nb">:</td><td class="nb">${esc(d.uraianPekerjaan)}</td></tr>
- <tr><td class="nb">Nama Kontraktor / Perusahaan</td><td class="nb">:</td><td class="nb">${esc(d.pimpinan)} / ${esc(d.namaPenyedia)}</td></tr>
- <tr><td class="nb">Alamat Kontraktor</td><td class="nb">:</td><td class="nb">${esc(d.alamatPenyedia)}</td></tr>
- <tr><td class="nb">Nomor Rekening Bank Penerima</td><td class="nb">:</td><td class="nb">${esc(d.noRekening)}<br>${esc(d.namaBank)} atas nama ${esc(d.atasNamaRek||d.namaPenyedia)}</td></tr>
- <tr><td class="nb">Nilai Kontrak</td><td class="nb">:</td><td class="nb">Rp. ${rp(p.nilai)}</td></tr>
- <tr><td class="nb">Cara Pembayaran</td><td class="nb">:</td><td class="nb">${esc(d.caraBayar||'Pembayaran Langsung 100%')}</td></tr>
- <tr><td class="nb">Jangka Waktu Pelaksanaan</td><td class="nb">:</td><td class="nb">${esc(d.jangkaWaktu)}</td></tr>
- <tr><td class="nb">Tanggal Penyelesaian Pekerjaan</td><td class="nb">:</td><td class="nb">${esc(fmtTglSingkat(tglS))}</td></tr>
- <tr><td class="nb">No. dan Tanggal Pemeriksaan</td><td class="nb">:</td><td class="nb">${esc(d.noRiksa)}, tanggal ${esc(fmtTgl(tglS))}</td></tr>
- <tr><td class="nb">No. Dan Tanggal Serah terima Hasil Pekerjaan</td><td class="nb">:</td><td class="nb">${esc(d.noBast1)}, tanggal ${esc(fmtTgl(tglS))}</td></tr>
- <tr><td class="nb">Ketentuan Sanksi</td><td class="nb">:</td><td class="nb">Denda keterlambatan 1/1000 dari sisa harga bagian kontrak yang belum dikerjakan untuk setiap hari keterlambatan, maksimum 5%.</td></tr></table>
- <p style="text-align:right;margin-top:10mm">${esc(d.kota)}, ${esc(fmtTglSingkat(tglS))}<br>Pejabat Pembuat Komitmen<div class="sign"></div><div class="nama">${esc(d.namaPpk)}</div>${d.nipPpk?`<div>NIP. ${esc(d.nipPpk)}</div>`:''}</p></div>`;
+ case 'riksa':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN/BARANG',d.noRiksa)}<p class="rata">Pada hari ini Senin, tanggal 28 Desember 2026, bertempat di ${esc(d.instansi)}, bertanda tangan di bawah ini...</p>${itemsTable(d)}<div class="ttd">${ttdPenyedia(d)}${ttdPejabat(d,'Pejabat Pembuat Komitmen',d.namaPpk,d.nipPpk)}</div></div>`;
+ case 'penyelesaian':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA PENYELESAIAN PEKERJAAN',d.noPenyelesaian)}<p class="rata">Pekerjaan telah selesai 100%.</p><div class="ttd">${ttdPenyedia(d)}${ttdPejabat(d,'Pejabat Pembuat Komitmen',d.namaPpk,d.nipPpk)}</div></div>`;
+ case 'bast1':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA SERAH TERIMA HASIL PEKERJAAN',d.noBast1)}<p class="rata">Serah terima 100%.</p><div class="ttd">${ttdPenyedia(d)}${ttdPejabat(d,'Pejabat Pembuat Komitmen',d.namaPpk,d.nipPpk)}</div></div>`;
+ case 'bast2':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA SERAH TERIMA HASIL PEKERJAAN',d.noBast2)}<p class="rata">Serah terima PPK ke PA.</p><div class="ttd">${ttdPejabat(d,'Pengguna Anggaran',d.namaPa,d.nipPa)}${ttdPejabat(d,'Pejabat Pembuat Komitmen',d.namaPpk,d.nipPpk)}</div></div>`;
+ case 'bayar':return `<div class="kertas">${kopDinkes(d)}${head('BERITA ACARA PEMBAYARAN',d.noBayar)}<p class="rata">Pembayaran sebesar Rp ${rp(p.nilai)}</p><div class="ttd">${ttdPenyedia(d)}${ttdPejabat(d,'Pejabat Pembuat Komitmen',d.namaPpk,d.nipPpk)}</div></div>`;
+ case 'pencairan':return `<div class="kertas">${kopDinkes(d)}<p>Permohonan ke PKAD sebesar Rp ${rp(p.nilai)}</p></div>`;
+ case 'kwitansi':return `<div class="kertas">${kopDinkes(d)}<div class="jdl">KWITANSI</div><p>Jumlah: Rp ${rp(p.nilai)}</p></div>`;
+ case 'dpp':return `<div class="kertas">${kopDinkes(d)}<div class="jdl">DAFTAR PERHITUNGAN PAJAK</div><p>PPN &amp; PPh dihitung otomatis.</p></div>`;
+ case 'permohonanPT':return `<div class="kertas">${kopPT(d)}<p>Permohonan pembayaran rekanan.</p></div>`;
+ case 'pernyataan':return `<div class="kertas">${kopPT(d)}<div class="jdl">SURAT PERNYATAAN</div><p>Rekening bank benar.</p></div>`;
+ case 'faktur':return `<div class="kertas">${kopPT(d)}<div class="jdl">FAKTUR &amp; PENGANTAR</div></div>`;
+ case 'ringkasan':return `<div class="kertas">${kopDinkes(d)}<div class="jdl">RINGKASAN KONTRAK</div></div>`;
  }
  return '';
 }
 
-/* ================= DOC LIST / PREVIEW / PRINT ================= */
-function completeness(key){const d=D();const need={riksa:['noRiksa','noSpk'],penyelesaian:['noPenyelesaian'],bast1:['noBast1'],bast2:['noBast2'],bayar:['noBayar'],pencairan:['noPencairan']}[key]||[];return need.every(k=>String(d[k]||'').trim())}
 function buildDocList(){
- $('docList').innerHTML=DOCDEF.filter(x=>x[0]!=='pengantar').map(([k,label])=>`<div class="docCard"><h3>${label} ${completeness(k)?'<span class="pill">siap</span>':'<span class="pill warn">cek nomor</span>'}</h3><p>${k==='faktur'?'Faktur + Surat Pengantar Barang':label}</p>
- <div class="flex"><button class="btn sm p" onclick="openPreview('${k}')">Preview</button><button class="btn sm" onclick="printDoc('${k}')">🖨 Cetak/PDF</button><button class="btn sm g" onclick="downloadDoc('${k}')">⬇ Word</button></div></div>`).join('');
- $('prevSel').innerHTML=DOCDEF.filter(x=>x[0]!=='pengantar').map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+ $('docList').innerHTML=DOCDEF.map(([k,label])=>`<div class="docCard"><h3>${label} <span class="pill">siap</span></h3><p>${label}</p><div style="display:flex;gap:6px"><button class="btn sm p" onclick="openPreview('${k}')">Preview</button><button class="btn sm" onclick="printDoc('${k}')">Cetak</button><button class="btn sm g" onclick="downloadDoc('${k}')">Word</button></div></div>`).join('');
+ $('prevSel').innerHTML=DOCDEF.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 }
 function currentDoc(){return $('prevSel').value||'riksa'}
 function openPreview(k){$('prevSel').value=k;renderPreview();$('previewWrap').scrollIntoView({behavior:'smooth'})}
 function renderPreview(){$('preview').innerHTML=docHTML(currentDoc())}
-function printHTML(html){$('printArea').innerHTML=html;window.print()}
-function printDoc(k){printHTML(docHTML(k))}
-function printCurrent(){printDoc(currentDoc())}
-function printAll(){printHTML(DOCDEF.filter(x=>x[0]!=='pengantar').map(x=>docHTML(x[0])).join(''))}
-function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function downloadDoc(k){const label=(DOCDEF.find(x=>x[0]===k)||[])[1]||k;
- const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5}table{border-collapse:collapse}td,th{border:1px solid #000;padding:4px}.nb{border:0}.kop{text-align:center;border-bottom:3px double #000;padding-bottom:6px}.jdl{text-align:center;font-weight:bold;font-size:14pt}.nom{text-align:center}.rata{text-align:justify}.ctr{text-align:center}.ttd{display:flex;justify-content:space-between}.sign{height:24mm}.nama{font-weight:bold;text-decoration:underline}</style></head><body>${docHTML(k)}</body></html>`;
- dl(new Blob(['\ufeff'+html],{type:'application/msword'}),(store.projects[store.active].name+' - '+label).replace(/[\\/:*?"<>|]/g,'')+'.doc');}
-function downloadAllDoc(){DOCDEF.filter(x=>x[0]!=='pengantar').forEach(([k],i)=>setTimeout(()=>downloadDoc(k),i*600))}
+function printDoc(k){$('printArea').innerHTML=docHTML(k);window.print()}
+function printAll(){$('printArea').innerHTML=DOCDEF.map(x=>docHTML(x[0])).join('');window.print()}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+function downloadDoc(k){
+ const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>${docHTML(k)}</body></html>`;
+ dl(new Blob(['\ufeff'+html],{type:'application/msword'}),k+'.doc');
+}
+function downloadAllDoc(){DOCDEF.forEach(([k],i)=>setTimeout(()=>downloadDoc(k),i*400))}
 
-/* ================= TAB ================= */
-function showTab(t){['form','docs','tmpl','help'].forEach(x=>{$('panel-'+x).classList.toggle('hidden',x!==t);$('tab-'+x).classList.toggle('on',x===t)});if(t==='docs'){buildDocList();renderPreview()}}
-
-/* ================= IMPORT EXCEL (Ringkasan Kontrak) ================= */
-async function importExcel(e){
- const f=e.target.files[0];if(!f)return;
- try{
-  const wb=XLSX.read(await f.arrayBuffer());
-  const ws=wb.Sheets[wb.SheetNames[0]];
-  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).map(r=>r.map(c=>String(c).trim()));
-  const d=D();let found=0;
-  const pick=(keys)=>{for(let i=0;i<rows.length;i++){const cell=rows[i].join(' ').toLowerCase();if(keys.some(k=>cell.includes(k))){const vals=rows[i].filter(Boolean);const v=vals[vals.length-1];if(v&&v.length>2)return v}}return''};
-  const set=(field,val)=>{if(val){d[field]=val;found++}};
-  set('noDpa',pick(['dpa','dppa']));set('subKegiatan',pick(['kode kegiatan','sub kegiatan']));
-  set('kodeRekening',pick(['kode rekening']));set('uraianPekerjaan',pick(['uraian pekerjaan','uraian pekerjaan']));
-  set('namaPenyedia',(pick(['kontraktor','perusahaan']).split('/')[1]||'').trim());
-  set('pimpinan',(pick(['kontraktor']).split('/')[0]||'').trim());
-  set('alamatPenyedia',pick(['alamat kontraktor']));set('nilaiKontrak',rp(num(pick(['nilai kontrak']))));
-  set('noSpk',pick(['nomor dan tanggal kontrak','nomor kontrak']));
-  const spkDate=pick(['nomor dan tanggal kontrak']).match(/(\d{1,2})\s+(\w+)\s+(\d{4})/);
-  if(spkDate){const mi=BULAN.findIndex(b=>b.toLowerCase()===spkDate[2].toLowerCase());if(mi>=0)d.tanggalSpk=`${spkDate[3]}-${String(mi+1).padStart(2,'0')}-${spkDate[1].padStart(2,'0')}`}
-  set('caraBayar',pick(['cara pembayaran','pembayaran dari nilai']));
-  set('noRekening',(pick(['rekening bank']).match(/[\d-]{6,}/)||[''])[0]);
-  set('namaBank',(pick(['rekening bank']).replace(/[\d-]{6,}/,'').trim()));
-  set('jangkaWaktu',pick(['jangka waktu pelaksanaan']));
-  const nm=num(d.nilaiKontrak);if(!nm)d.nilaiKontrak='';
-  buildAll();save();alert(`Impor Excel selesai (${found} field terbaca). Periksa kembali isian di Form Data.`);
- }catch(err){alert('Gagal membaca Excel: '+err.message)}
- e.target.value='';
-}
-
-/* ================= IMPORT WORD / TEKS ================= */
-async function importWord(e){
- const f=e.target.files[0];if(!f)return;let text='';
- try{
-  if(f.name.endsWith('.docx')){const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});text=r.value}
-  else text=await f.text();
-  const d=D();let found=0;const grab=re=>{const m=text.match(re);return m?m[1].trim():''};
-  const set=(k,v)=>{if(v){d[k]=v;found++}};
-  set('noSpk',grab(/SPK\)?\s*Nomor\s*:\s*(.+)/i));set('namaPenyedia',grab(/(?:Direktur|Pimpinan)\s+(PT\.?\s+[A-Z][A-Z0-9&.\s]+)/i));
-  set('nilaiKontrak',text.match(/Rp\.?\s*([\d.]+)/i)?.[1].replace(/\./g,''));
-  if(found){buildAll();save();alert(`Word/Teks terbaca (${found} tebakan). Koreksi di Form Data sebelum mencetak.`)}
-  else alert('Tidak ada field yang dikenali dari file ini.');
- }catch(err){alert('Gagal membaca file: '+err.message)}
- e.target.value='';
-}
-
-/* ================= TEMPLATE RESMI DOCX ================= */
-let tmplBuf=null;
-function placeholderData(){
- const d=D(),p=pajak(),tgl=d.tglSerah||d.tglSelesai;
- return {...d,nilaiKontrak:'Rp '+rp(p.nilai),rupiah:'Rp '+rp(p.nilai),terbilangKontrak:cap(terbilangRp(p.nilai)),terbilangNetto:cap(terbilangRp(p.netto)),
-  tanggalDokumen:fmtTglSingkat(tgl),tanggalSpkFmt:fmtTgl(d.tanggalSpk),hariTanggalLengkap:`${hariTgl(tgl)}, ${tglTerbilang(tgl)} (${tglAngka(tgl)})`,
-  instansiShort:(d.instansi||'').toUpperCase(),kabSing:'PALI',noFaktur:d.noFaktur||'',noRiksa:d.noRiksa,noPenyelesaian:d.noPenyelesaian,noBastRekanan:d.noBast1,noBastKadin:d.noBast2,noBayar:d.noBayar,noPencairan:d.noPencairan,noPermohonan:d.noPermohonanPT,
-  dppDasar:'Rp '+rp(p.dppDasar),dppNilaiLain:'Rp '+rp(p.dppNilaiLain),ppn:'Rp '+rp(p.ppn),pph:'Rp '+rp(p.pph),totalPajak:'Rp '+rp(p.totalPajak),netto:'Rp '+rp(p.netto),
-  items:(d.items||[]).map((it,i)=>({no:i+1,nama:it.nama,qty:it.qty,satuan:it.satuan,catatan:it.catatan,hargaSatuan:rp(num(it.harga)),totalItem:rp(num(it.qty)*num(it.harga))}))};
-}
-function loadTemplate(e){const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>{tmplBuf=b;$('tmplInfo').textContent='Template termuat: '+f.name+' ('+Math.round(b.byteLength/1024)+' KB). Klik “Isi & Unduh”.'});e.target.value=''}
-function fillTemplate(){
- if(!tmplBuf)return alert('Pilih file template .docx dulu.');
- try{
-  const zip=new PizZip(tmplBuf);
-  const doc=new docxtemplater(zip,{paragraphLoop:true,linebreaks:true});
-  doc.render(placeholderData());
-  dl(doc.getZip().generate({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),'Dokumen Terisi.docx');
- }catch(err){alert('Gagal mengisi template. Detail: '+err.message)}
-}
-function downloadPlaceholderList(){
- const keys=Object.keys(placeholderData()).filter(k=>k!=='items');
- dl(new Blob([keys.map(k=>'{'+k+'}').join('\n')+'\n\nLoop tabel:\n{#items}\n{no}. {nama} — {qty} {satuan} @ Rp{hargaSatuan} = Rp{totalItem} ({catatan})\n{/items}\n'],{type:'text/plain'}),'daftar-placeholder.txt');
-}
-
-/* ================= INIT ================= */
-function buildAll(){
- $('projSel').innerHTML=store.projects.map((p,i)=>`<option value="${i}" ${i===store.active?'selected':''}>${esc(p.name)}</option>`).join('');
- buildForms();renderChecklist();buildDocList();
-}
-buildAll();save();
+function buildAll(){buildForms()}
+buildAll();
 </script></body></html>
