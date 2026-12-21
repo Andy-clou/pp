@@ -1,162 +1,189 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pengadaan Praktis — BAST & Berkas Tagihan</title>
+<title>Pengadaan Praktis â€” Ruang Kerja SPJ</title>
 <link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/pizzip@3.1.7/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.44.2/build/docxtemplater.js"></script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
-<style>
-:root{--bg:#f4f5f7;--card:#fff;--line:#e6e8ee;--line2:#d5d9e2;--text:#16181d;--mut:#6b7280;--acc:#4f46e5;--acc-h:#4338ca;--acc-soft:#eef0ff;--ok:#059669;--ok-soft:#ecfdf5;--bad:#dc2626;--bad-soft:#fef2f2}
-*{box-sizing:border-box}html{-webkit-font-smoothing:antialiased}body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-header{background:#ffffffd9;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;top:0;z-index:9}
-header h1{font-size:16px;font-weight:650;margin:0;display:flex;align-items:center;gap:9px;letter-spacing:-.2px}header small{display:block;color:var(--mut);font-weight:400;font-size:12px;margin-top:2px}
-.logo{width:26px;height:26px;border-radius:8px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.5px}
-.btn{background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);font-family:inherit;transition:background .15s,border-color .15s,box-shadow .15s}
-.btn:hover{background:#f9fafb;border-color:#c3c8d4}.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.p:hover{background:var(--acc-h)}.btn.g{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.g:hover{background:#047857}.btn.r{background:#fff;color:var(--bad);border-color:#f3c6c6}.btn.r:hover{background:var(--bad-soft)}.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
-.layout{display:flex;align-items:flex-start}
-aside.sidebar{width:246px;flex:0 0 246px;background:#fff;border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto}
-.side-title{font-size:10.5px;font-weight:700;letter-spacing:1px;color:#9aa1ae;text-transform:uppercase;margin:16px 10px 7px}
-.side-title:first-child{margin-top:2px}
-.side-item{width:100%;display:flex;align-items:center;gap:9px;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:13px;font-weight:500;color:var(--mut);font-family:inherit;transition:background .15s,color .15s;margin-bottom:2px}
-.side-item:hover{background:#f2f3f7;color:var(--text)}
-.side-item.on{background:var(--acc-soft);color:var(--acc);font-weight:650}
-.side-item .ico{display:inline-block;width:18px;text-align:center;font-size:14px}
-.side-item.small{padding-left:20px;font-size:12.5px}
-.side-badge{margin-left:auto;font-size:10px;background:#eef0ff;color:var(--acc);border-radius:99px;padding:1px 6px}
-main{background:var(--card);flex:1;min-width:0;margin:18px 24px 28px;border-radius:16px;padding:24px 28px;border:1px solid var(--line);box-shadow:0 1px 2px #00000008}
-h2{font-size:14px;font-weight:650;margin:28px 0 10px;color:var(--text);display:flex;align-items:center;gap:8px}h2:first-of-type{margin-top:8px}h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-bottom:4px;letter-spacing:.2px}
-input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;font-size:13px;background:#fff;color:var(--text);font-family:inherit;transition:border-color .15s,box-shadow .15s}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--line);padding:7px 8px;text-align:left}th{background:#fafbfc;font-weight:600;font-size:12px;color:var(--mut)}
-.docList{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.docCard{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;transition:box-shadow .15s,border-color .15s}.docCard:hover{box-shadow:0 4px 14px #0000000d;border-color:var(--line2)}.docCard h3{margin:0 0 4px;font-size:13.5px;font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.docCard p{font-size:12px;color:var(--mut);margin:4px 0 12px}
-.pill{display:inline-block;background:var(--ok-soft);color:#047857;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:600;letter-spacing:.2px}.pill.warn{background:var(--bad-soft);color:#b91c1c}
-#previewWrap{border:1px solid var(--line);border-radius:14px;padding:12px;background:#eceef2;max-height:75vh;overflow:auto}
+<style>:root{--ink:#182b3c;--muted:#54687a;--line:#e8edf1;--paper:#fff;--bg:#f6f8fa;--teal:#087f78;--teal2:#e9f5f3;--nav:#173447}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px 'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:280px;background:var(--nav);color:#eaf4f3;padding:25px 16px 14px;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;z-index:20}
+.brand{display:flex;gap:11px;align-items:center;color:#fff;text-decoration:none;padding:2px 10px 26px}
+.brand-mark{width:39px;height:39px;flex:none;filter:drop-shadow(0 4px 10px rgba(45,212,191,.35))}
+.brand-mark svg{width:100%;height:100%;display:block}
+.brand b{font:800 21px 'Plus Jakarta Sans','Segoe UI',sans-serif;letter-spacing:-1px}
+.brand b span{color:#69c6ad}
+.brand small{display:block;font-size:8px;letter-spacing:1.45px;color:#9fb6c0;margin-top:2px}
+.brand-ta{display:block;font-size:9px;color:#69c6ad;font-weight:700;margin-top:2px}
+.sidebar nav{display:flex;flex-direction:column;gap:3px}
+.sidebar nav>label{font-size:9px;letter-spacing:1.2px;color:#91abb8;font-weight:700;padding:14px 11px 6px}
+.sidebar nav a{color:#bacbd2;text-decoration:none;padding:10px 11px;border-radius:8px;display:flex;align-items:center;gap:11px;font-size:13px;cursor:pointer}
+.sidebar nav a:hover,.sidebar nav a.active{background:#285064;color:#fff}
+.sidebar nav a.active{box-shadow:inset 3px 0 #56c3ae}
+.sidebar nav a i{font-style:normal;width:18px;text-align:center;font-size:15px;color:#85b8b4}
+.side-foot{margin-top:auto}
+.secure{font-size:10px;color:#a6bdc7;padding:12px 9px;border-top:1px solid #2a4859}
+.user{display:flex;align-items:center;gap:9px;padding:12px 5px 4px}
+.avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#f6d9ba;color:#7c502e;font-weight:700;font-size:11px;flex:none}
+.avatar.small{width:30px;height:30px}
+.user b{font-size:11px;display:block}.user small{font-size:10px;color:#9fb4be}
+.main{min-width:0;flex:1;display:flex;flex-direction:column}
+.topbar{height:65px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:14px;position:sticky;top:0;z-index:10}
+.menu{display:none;border:0;background:none;font-size:22px;color:var(--ink);cursor:pointer;padding:4px}
+.crumb{font-size:12px;color:var(--muted)}.crumb span{padding:0 8px}.crumb b{color:#334c5c}.crumb a{color:inherit;text-decoration:none;cursor:pointer}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.sync-indicator{font-size:10px;color:var(--muted)}
+.btn{border:1px solid var(--line);border-radius:7px;padding:9px 13px;font:600 12px 'Plus Jakarta Sans','Segoe UI',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;background:#fff;color:#465e6d;font-family:inherit}
+.btn:hover{background:#f7faf9}.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.btn.primary:hover{background:#056b65}.btn.green{background:#1d8f6b;color:#fff;border-color:#1d8f6b}.btn.danger{color:#a34a3e}.btn.sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.content{padding:28px 32px 20px;max-width:1500px;width:100%;margin:auto;flex:1}
+footer{text-align:center;padding:14px;color:var(--muted);font-size:10px}
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:10px;font-weight:700;color:#116f66;letter-spacing:1.4px;text-transform:uppercase}
+.welcome h1,.page-head h1{font:700 25px 'Plus Jakarta Sans','Segoe UI',sans-serif;margin:6px 0;color:#20394a;letter-spacing:-.7px}
+.welcome p,.page-head p{color:var(--muted);font-size:12px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat,.panel{background:#fff;border:1px solid #edf0f2;border-radius:10px}
+.stat{padding:17px 18px;position:relative;min-width:0}
+.stat-label{font-size:10px;color:var(--muted)}
+.stat-value{font:700 18px 'Plus Jakarta Sans','Segoe UI',sans-serif;color:#203a4c;margin:9px 0 5px;letter-spacing:-.5px;white-space:nowrap}
+.stat-foot{font-size:9px;color:var(--muted)}
+.stat-icon{position:absolute;right:17px;top:17px;width:31px;height:31px;display:grid;place-items:center;border-radius:9px;background:#eef7f5;color:#116f66;font-size:15px}
+.split{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:17px}
+.panel{padding:18px 19px;margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.panel-head h2{font:700 14px 'Plus Jakarta Sans','Segoe UI',sans-serif;margin:0;color:#264456}
+.panel-head small{font-size:10px;color:var(--muted)}
+.table-wrap{overflow:auto}
+.data-table{width:100%;border-collapse:collapse;white-space:nowrap}
+.data-table th{text-align:left;background:#f8fafb;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;padding:11px 12px}
+.data-table td{border-top:1px solid #eff2f3;padding:11px 12px;font-size:11px;color:#526976}
+.data-table tbody tr:hover{background:#f7faf9}.data-table td b{color:#344f5f}
+.activity{display:flex;gap:10px;padding:11px 0;border-top:1px solid #f0f2f3;cursor:pointer}
+.activity b{display:block;font-size:11px;color:#496171}.activity small{font-size:10px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex:none;background:#54b4a3}.dot.warn{background:#e5a65b}
+label.fld{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #dfe7ea;border-radius:7px;font:13px 'Plus Jakarta Sans','Segoe UI',sans-serif;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.note{font-size:11px;color:var(--muted);line-height:1.7}
+.pill{display:inline-block;background:var(--teal2);color:#087f78;border-radius:99px;padding:2px 9px;font-size:10px;font-weight:700}
+.pill.warn{background:#fff4e7;color:#8a5a13}
+.dbCard{border:1px solid #e3ecf0;border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+.dbCard:hover{border-color:#8fcfc6;box-shadow:0 8px 22px rgba(16,45,60,.08)}
+.dbCard b{font-size:13px;color:#173447}.dbCard .note{margin:5px 0 11px}
+.dbEditor{background:#f4faf8;border:1px solid #bcd8d2;border-radius:12px;padding:14px;margin-bottom:16px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.docList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.docCard{border:1px solid #e8edf1;border-radius:12px;padding:15px;background:#fff}
+.docCard:hover{border-color:#8fcfc6;box-shadow:0 8px 22px rgba(16,45,60,.08)}
+.docCard h3{margin:0 0 5px;font-size:12.5px;color:#264456}
+.docCard p{font-size:11px;color:var(--muted);margin:0 0 11px}
+#previewWrap{border:1px solid #e8edf1;border-radius:12px;padding:12px;background:#eceef2;max-height:75vh;overflow:auto;margin-top:14px}
 .kertas{background:#fff;width:210mm;min-height:297mm;margin:12px auto;padding:18mm 16mm;font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000;box-shadow:0 1px 4px #00000026}
-.kertas table{font-size:11.5pt}.kertas td,.kertas th{border-color:#000}.kertas .nb{border:0!important}
+.kertas table{font-size:11.5pt;border-collapse:collapse}.kertas td,.kertas th{border:1px solid #000;padding:4px}.kertas .nb{border:0!important}
 .kop{text-align:center;border-bottom:3px double #000;padding-bottom:6px;margin-bottom:12px}.kop b{font-size:14pt}.kop .s1{font-size:17pt;font-weight:bold}
 .ttd{display:flex;justify-content:space-between;gap:20mm;margin-top:8mm}.ttd div{flex:1}.sign{height:24mm}.nama{font-weight:bold;text-decoration:underline}
 .jdl{text-align:center;font-weight:bold;font-size:14pt}.nom{text-align:center;margin-bottom:10px}
 .rata{text-align:justify}.ctr{text-align:center}
-.chk{font-size:13px;line-height:2;padding:14px 16px;background:#fafbfc;border:1px solid var(--line);border-radius:12px}.ok{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.chk{font-size:12px;line-height:2;padding:14px;background:#f8fafb;border:1px solid var(--line);border-radius:10px}
+.ok{color:#059669;font-weight:700}.no{color:#dc2626;font-weight:700}
+.hidden{display:none}
+.toast{position:fixed;right:20px;bottom:20px;background:#173447;color:#fff;padding:11px 16px;border-radius:9px;font-size:12px;box-shadow:0 10px 30px #102d3c40;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s;z-index:99}
+.toast.show{opacity:1;transform:none}
+@media(max-width:900px){.sidebar{position:fixed;left:-290px;transition:left .2s;z-index:30}.sidebar.open{left:0}.menu{display:block}.content{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.topbar{padding:0 12px}}
 @media print{body>*{display:none!important}#printArea{display:block!important}.kertas{box-shadow:none;margin:0;width:auto;min-height:auto}}
-#printArea{display:none}
-.hidden{display:none}.note{font-size:12px;color:var(--mut)}.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-@media(max-width:900px){.layout{flex-direction:column}aside.sidebar{width:100%;flex:auto;position:static;height:auto;display:flex;overflow-x:auto;gap:6px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}.side-title{display:none}.side-item{width:auto;flex:0 0 auto;margin:0}.side-item.small{padding-left:11px}main{margin:12px;padding:16px}}
-@media(max-width:640px){header{padding:12px 14px}main{margin:8px;padding:14px;border-radius:14px}.grid2{grid-template-columns:1fr}}
-</style></head><body>
-<header><div><h1><span class="logo">PP</span> Pengadaan Praktis <span style="font-size:10px;background:var(--acc-soft);color:var(--acc);padding:3px 8px;border-radius:99px;font-weight:600">Model 2: Sidebar</span></h1><small>BAST &amp; berkas tagihan pengadaan — input sekali, semua dokumen terisi</small></div>
-<div style="margin-left:auto" class="flex">
-<select id="projSel" style="width:auto" onchange="switchProj(this.value)" title="Proyek"></select>
-<button class="btn sm" onclick="newProj()">+ Proyek</button><button class="btn sm" onclick="delProj()">Hapus</button>
-<button class="btn sm" onclick="exportJSON()">⬇ Ekspor JSON</button>
-<label class="btn sm" style="margin:0">⬆ Impor JSON<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
-</div></header>
-
-<div class="layout">
-<aside class="sidebar">
-<div class="side-title">Form Data</div>
-<button class="side-item on small" data-sec="kontrak" onclick="goSec('kontrak')"><span class="ico">&#128221;</span>1. Kontrak / SPK</button>
-<button class="side-item small" data-sec="rekanan" onclick="goSec('rekanan')"><span class="ico">&#127970;</span>2. Penyedia / Rekanan</button>
-<button class="side-item small" data-sec="pejabat" onclick="goSec('pejabat')"><span class="ico">&#128101;</span>3. Pejabat</button>
-<button class="side-item small" data-sec="anggaran" onclick="goSec('anggaran')"><span class="ico">&#128176;</span>4. Anggaran</button>
-<button class="side-item small" data-sec="nomor" onclick="goSec('nomor')"><span class="ico">&#128289;</span>5. Nomor Dokumen</button>
-<button class="side-item small" data-sec="items" onclick="goSec('items')"><span class="ico">&#128230;</span>6. Rincian Barang</button>
-<button class="side-item small" data-sec="pajak" onclick="goSec('pajak')"><span class="ico">&#129521;</span>7. Pajak</button>
-<div class="side-title">Keluaran</div>
-<button class="side-item" data-sec="docs" onclick="goSec('docs')"><span class="ico">&#128194;</span>Dokumen &amp; Cetak <span class="side-badge">12</span></button>
-<button class="side-item" data-sec="tmpl" onclick="goSec('tmpl')"><span class="ico">&#128196;</span>Template DOCX</button>
-<div class="side-title">Lainnya</div>
-<button class="side-item" data-sec="help" onclick="goSec('help')"><span class="ico">&#10067;</span>Bantuan</button>
+#printArea{display:none}</style></head><body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+ <a class="brand" onclick="goPage('dashboard')"><span class="brand-mark"><svg viewBox="0 0 48 48"><defs><linearGradient id="ppg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#1d6fe0"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#ppg)"/><text x="24" y="32" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">PP</text></svg></span><span><b>Pengadaan <span>Praktis</span></b><span class="brand-ta" id="brandTa">TA 2026</span><small>DINAS KESEHATAN PALI</small></span></a>
+ <nav id="nav">
+  <label>KERJA</label>
+  <a class="active" href="#dashboard" data-page="dashboard" onclick="goPage('dashboard')"><i>&#128202;</i>Dashboard</a>
+  <a href="#kontrak" data-page="kontrak" onclick="goPage('kontrak')"><i>&#128196;</i>Kontrak / SPK</a>
+  <a href="#rekanan" data-page="rekanan" onclick="goPage('rekanan')"><i>&#127970;</i>Penyedia &amp; Rekening</a>
+  <a href="#pejabat" data-page="pejabat" onclick="goPage('pejabat')"><i>&#128101;</i>Pejabat Penandatangan</a>
+  <a href="#anggaran" data-page="anggaran" onclick="goPage('anggaran')"><i>&#128176;</i>Anggaran</a>
+  <a href="#nomor" data-page="nomor" onclick="goPage('nomor')"><i>&#128289;</i>Nomor Dokumen</a>
+  <a href="#items" data-page="items" onclick="goPage('items')"><i>&#128230;</i>Rincian Barang</a>
+  <a href="#pajak" data-page="pajak" onclick="goPage('pajak')"><i>&#129521;</i>Pajak</a>
+  <label>DOKUMEN</label>
+  <a href="#docs" data-page="docs" onclick="goPage('docs')"><i>&#128194;</i>Dokumen &amp; Cetak</a>
+  <a href="#tmpl" data-page="tmpl" onclick="goPage('tmpl')"><i>&#128196;</i>Template DOCX</a>
+  <label>DATA MASTER</label>
+  <a href="#dbPen" data-page="dbPen" onclick="goPage('dbPen')"><i>&#127970;</i>Data Penyedia</a>
+  <a href="#dbPeg" data-page="dbPeg" onclick="goPage('dbPeg')"><i>&#128101;</i>Data Pejabat</a>
+  <a href="#dbAng" data-page="dbAng" onclick="goPage('dbAng')"><i>&#128176;</i>Data Anggaran</a>
+  <label>PENGELOLAAN</label>
+  <a href="#help" data-page="help" onclick="goPage('help')"><i>&#10067;</i>Bantuan</a>
+ </nav>
+ <div class="side-foot"><div class="secure">&#9679; Prototipe lokal &middot; data tersimpan di browser</div><div class="user"><div class="avatar">PP</div><div><b>Administrator</b><small>Operator Pengadaan</small></div></div></div>
 </aside>
-<main>
-<!-- ============ FORM ============ -->
-<section id="panel-form">
-<div class="flex" style="justify-content:space-between">
-<div><b id="saveInfo" class="note">Tersimpan otomatis di browser</b></div>
-<div class="flex">
-<button class="btn sm" onclick="loadExample()">Contoh (PT Verdeq)</button>
-<button class="btn sm" onclick="openMasterPejabat()">👥 Kelola Master Pejabat</button>
-<button class="btn sm" onclick="clearAll()">Kosongkan</button>
-<label class="btn sm p" style="margin:0">📥 Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label>
-<label class="btn sm" style="margin:0">📥 Impor Word/Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label>
-</div></div>
+<main class="main">
+ <header class="topbar">
+  <button class="menu" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
+  <div class="crumb"><a onclick="goPage('dashboard')">Administrasi</a> <span>/</span> <b id="crumb">Dashboard</b></div>
+  <div class="top-actions">
+   <span class="sync-indicator" id="saveInfo">Tersimpan otomatis</span>
+   <select id="projSel" style="width:auto" onchange="switchProj(this.value)" title="Proyek aktif"></select>
+   <button class="btn sm" onclick="newProj()">+ Proyek</button>
+   <button class="btn sm" onclick="exportJSON()">Ekspor JSON</button>
+   <label class="btn sm" style="margin:0">Impor JSON<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
+   <div class="avatar small">PP</div>
+  </div>
+ </header>
+ <div class="content" id="content">
 
-<div class="subpanel" id="sub-kontrak">
-<h2>1. Kontrak / SPK</h2><div class="grid" id="f-kontrak"></div>
-</div>
-<div class="subpanel hidden" id="sub-rekanan">
-<h2>2. Penyedia / Rekanan &amp; Rekening</h2><div class="grid" id="f-rekanan"></div>
-</div>
-<div class="subpanel hidden" id="sub-pejabat">
-<h2>3. Pejabat (Pilih dari Master / Droplist)</h2><div class="grid" id="f-pejabat"></div>
-</div>
-<div class="subpanel hidden" id="sub-anggaran">
-<h2>4. Anggaran</h2><div class="grid" id="f-anggaran"></div>
-</div>
-<div class="subpanel hidden" id="sub-nomor">
-<h2>5. Nomor &amp; Tanggal Setiap Dokumen</h2>
-<div class="note" style="margin-bottom:8px">Tips: Masukkan nomor urut tengahnya saja (misal <b>7170.A</b> untuk SPK atau <b>7633</b> untuk BAST), prefix dan tahun otomatis mengikuti <b>Tahun Anggaran</b>!</div>
-<div id="f-nomor"></div>
-</div>
-<div class="subpanel hidden" id="sub-items">
-<h2>6. Rincian Barang / Pekerjaan</h2>
-<table><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:90px">Qty</th><th style="width:110px">Satuan</th><th style="width:160px">Harga Satuan (Rp)</th><th style="width:160px">Total (Rp)</th><th style="width:120px">Catatan</th><th style="width:50px"></th></tr></thead><tbody id="itemsBody"></tbody></table>
-<div class="flex" style="margin-top:8px"><button class="btn sm p" onclick="addItem()">+ Tambah Item</button>
-<span id="totInfo" class="note"></span></div>
-</div>
-<div class="subpanel hidden" id="sub-pajak">
-<h2>7. Pajak (DPP, Kwitansi &amp; Faktur)</h2><div class="grid" id="f-pajak"></div>
-<div class="note" id="pajakInfo" style="margin-top:8px;line-height:1.8"></div>
-<div id="checklist" style="margin-top:14px"></div>
-</div>
-</section>
+  <div class="page" id="page-dashboard">
+   <div class="welcome"><div><div class="eyebrow">Ringkasan</div><h1>Dashboard Pengadaan</h1><p>Ringkasan kontrak, pajak, dan berkas tagihan yang siap dicetak.</p></div><button class="btn primary" onclick="goPage('docs')">Buka Dokumen &rarr;</button></div>
+   <div class="stats">
+    <div class="stat"><div class="stat-label">NILAI KONTRAK</div><div class="stat-value" id="stNilai">-</div><div class="stat-foot" id="stProyek">-</div><div class="stat-icon">&#128176;</div></div>
+    <div class="stat"><div class="stat-label">RINCIAN BARANG</div><div class="stat-value" id="stItem">-</div><div class="stat-foot">item terdaftar</div><div class="stat-icon">&#128230;</div></div>
+    <div class="stat"><div class="stat-label">TOTAL PAJAK</div><div class="stat-value" id="stPajak">-</div><div class="stat-foot">PPN + PPh</div><div class="stat-icon">&#129521;</div></div>
+    <div class="stat"><div class="stat-label">DITERIMA BERSIH</div><div class="stat-value" id="stNetto">-</div><div class="stat-foot">setelah potongan pajak</div><div class="stat-icon">&#9989;</div></div>
+   </div>
+   <div class="split">
+    <div class="panel"><div class="panel-head"><h2>Aksi Cepat</h2><small>Input sekali, dokumen terisi otomatis</small></div>
+     <div class="activity" onclick="goPage('kontrak')"><span class="dot"></span><span><b>Isi Kontrak / SPK</b><small>Uraian pekerjaan, tanggal, dan lokasi serah terima</small></span></div>
+     <div class="activity" onclick="goPage('rekanan')"><span class="dot"></span><span><b>Pilih Penyedia</b><small>Ambil dari Data Penyedia, otomatis isi rekening &amp; alamat</small></span></div>
+     <div class="activity" onclick="goPage('pejabat')"><span class="dot"></span><span><b>Pilih Pejabat</b><small>PPK, PPTK, PA, dan Bendahara dari Data Pejabat</small></span></div>
+     <div class="activity" onclick="goPage('anggaran')"><span class="dot warn"></span><span><b>Isi Anggaran</b><small>Program, kegiatan, DPA, dan nilai kontrak</small></span></div>
+     <div class="activity" onclick="goPage('docs')"><span class="dot"></span><span><b>Cetak Dokumen</b><small>BAST, kwitansi, faktur, dan berkas tagihan lainnya</small></span></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Status Kelengkapan</h2><small id="dashCheckCount">0/5</small></div><div id="dashCheck"></div></div>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>Proyek Aktif</h2><button class="btn sm" onclick="goPage('kontrak')">Ubah Data</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Nama Proyek</th><th>Nomor SPK</th><th>Penyedia</th><th>Tahun</th></tr></thead><tbody id="dashProject"></tbody></table></div></div>
+   <div class="panel"><div class="panel-head"><h2>Utilitas Data</h2><small>Cadangan &amp; contoh</small></div><div class="row-actions"><button class="btn sm" onclick="loadExample()">Contoh (PT Verdeq)</button><button class="btn sm danger" onclick="clearAll()">Kosongkan</button><button class="btn sm" onclick="goPage('dbPeg')">Kelola Data Pejabat</button></div></div>
+  </div>
 
-<!-- ============ DOCS ============ -->
-<section id="panel-docs" class="hidden">
-<div class="flex" style="margin-bottom:12px">
-<button class="btn p" onclick="printAll()">🖨 Cetak Semua</button>
-<button class="btn g" onclick="downloadAllDoc()">⬇ Semua .doc</button>
-<button class="btn" onclick="showTab('form')">✏️ Ubah Data</button>
-</div>
-<div class="docList" id="docList"></div>
-<h2>Preview Dokumen</h2>
-<div class="flex" style="margin-bottom:8px"><select id="prevSel" style="width:320px" onchange="renderPreview()"></select>
-<button class="btn p sm" onclick="printCurrent()">🖨 Cetak / PDF</button>
-<button class="btn g sm" onclick="downloadDoc(currentDoc())">⬇ Word (.doc)</button></div>
-<div id="previewWrap"><div id="preview"></div></div>
-</section>
+  <div class="page hidden" id="page-kontrak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Kontrak / SPK</h1><p>Informasi dasar surat perjanjian kerja dan pelaksanaan pekerjaan.</p></div><div class="panel"><div class="grid" id="f-kontrak"></div></div></div>
+  <div class="page hidden" id="page-rekanan"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Penyedia &amp; Rekening</h1><p>Pilih penyedia dari database atau isi manual.</p></div><div class="panel"><div class="grid" id="f-rekanan"></div></div><div class="panel"><div class="panel-head"><h2>Impor Data</h2></div><div class="row-actions"><label class="btn sm" style="margin:0">Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label><label class="btn sm" style="margin:0">Impor Word / Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label><button class="btn sm" onclick="goPage('dbPen')">Kelola Data Penyedia</button></div></div></div>
+  <div class="page hidden" id="page-pejabat"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pejabat Penandatangan</h1><p>Pilih pejabat dari database; NIP terisi otomatis.</p></div><div class="panel"><div class="grid" id="f-pejabat"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><button class="btn sm" onclick="goPage('dbPeg')">Kelola Data Pejabat</button></div></div></div>
+  <div class="page hidden" id="page-anggaran"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Anggaran</h1><p>Program, kegiatan, DPA, dan nilai kontrak.</p></div><div class="panel"><div class="grid" id="f-anggaran"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><button class="btn sm" onclick="goPage('dbAng')">Kelola Data Anggaran</button></div></div></div>
+  <div class="page hidden" id="page-nomor"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Nomor &amp; Tanggal Dokumen</h1><p>Masukkan nomor urut tengah saja; prefix 440/ dan tahun otomatis mengikuti Tahun Anggaran.</p></div><div class="panel"><div id="f-nomor"></div></div></div>
+  <div class="page hidden" id="page-items"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Rincian Barang / Pekerjaan</h1><p>Daftar item yang diserahterimakan.</p></div><div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:80px">Qty</th><th style="width:100px">Satuan</th><th style="width:150px">Harga Satuan (Rp)</th><th style="width:140px">Total (Rp)</th><th style="width:130px">Catatan</th><th style="width:44px"></th></tr></thead><tbody id="itemsBody"></tbody></table></div><div class="row-actions" style="margin-top:12px"><button class="btn sm primary" onclick="addItem()">+ Tambah Item</button><span class="note" id="totInfo"></span></div></div></div>
+  <div class="page hidden" id="page-pajak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pajak</h1><p>Perhitungan DPP, PPN, dan PPh otomatis.</p></div><div class="panel"><div class="grid" id="f-pajak"></div><div class="note" id="pajakInfo" style="margin-top:10px;line-height:1.9"></div><div id="checklist" style="margin-top:14px"></div></div></div>
 
-<!-- ============ TEMPLATE ============ -->
-<section id="panel-tmpl" class="hidden">
-<p class="note" style="line-height:1.7">Unggah file <b>.docx</b> format resmi kantor Anda. Sisipkan placeholder seperti <code>{namaPenyedia}</code> di dalam dokumen, lalu aplikasi mengisinya dan mengunduh <b>.docx</b> dengan format asli tetap utuh (logo, kop, tabel, tanda tangan).</p>
-<div class="flex">
-<label class="btn p" style="margin:0">📄 Pilih Template .docx<input type="file" accept=".docx" class="hidden" id="tmplFile" onchange="loadTemplate(event)"></label>
-<button class="btn g" onclick="fillTemplate()">Isi &amp; Unduh .docx</button>
-<button class="btn" onclick="downloadPlaceholderList()">⬇ Daftar Placeholder (.txt)</button>
-</div><p id="tmplInfo" class="note" style="margin-top:8px"></p>
-<h2>Cara memberi placeholder pada template</h2>
-<ol style="font-size:13px;line-height:1.8">
-<li>Buka .docx resmi, ketik placeholder <code>{...}</code> menggantikan isian yang berubah.</li>
-<li>Untuk tabel rincian barang, pakai loop:<br><code>{#items}{no}. {nama} — {qty} {satuan} @ Rp{hargaSatuan} = Rp{totalItem} ({catatan}){/items}</code></li>
-<li>Unggah di sini, klik <b>Isi &amp; Unduh</b>. Hasilnya siap diedit/dicetak di Word.</li></ol>
-</section>
+  <div class="page hidden" id="page-docs"><div class="page-head"><div class="eyebrow">Keluaran</div><h1>Dokumen &amp; Cetak</h1><p>Semua berkas tagihan sudah terisi otomatis.</p></div><div class="row-actions" style="margin-bottom:14px"><button class="btn primary" onclick="printAll()">Cetak Semua</button><button class="btn green" onclick="downloadAllDoc()">Unduh Semua .doc</button><button class="btn" onclick="goPage('kontrak')">Ubah Data</button></div><div class="docList" id="docList"></div><div class="panel" style="margin-top:18px"><div class="panel-head"><h2>Preview Dokumen</h2></div><div class="row-actions"><select id="prevSel" style="width:320px" onchange="renderPreview()"></select><button class="btn sm primary" onclick="printCurrent()">Cetak / PDF</button><button class="btn sm green" onclick="downloadDoc(currentDoc())">Word (.doc)</button></div><div id="previewWrap"><div id="preview"></div></div></div></div>
+  <div class="page hidden" id="page-tmpl"><div class="page-head"><div class="eyebrow">Keluaran</div><h1>Template Resmi DOCX</h1><p>Gunakan format resmi kantor agar kop dan tanda tangan tetap utuh.</p></div><div class="panel"><p class="note">Unggah file <b>.docx</b>, sisipkan placeholder seperti <code>{namaPenyedia}</code>, lalu klik Isi &amp; Unduh.</p><div class="row-actions"><label class="btn primary" style="margin:0">Pilih Template .docx<input type="file" accept=".docx" class="hidden" id="tmplFile" onchange="loadTemplate(event)"></label><button class="btn green" onclick="fillTemplate()">Isi &amp; Unduh .docx</button><button class="btn" onclick="downloadPlaceholderList()">Daftar Placeholder (.txt)</button></div><p id="tmplInfo" class="note" style="margin-top:10px"></p><h2 style="font-size:13px;color:#264456;margin-top:18px">Cara memberi placeholder</h2><ol class="note"><li>Ketik placeholder <code>{...}</code> menggantikan isian yang berubah.</li><li>Untuk tabel barang: <code>{#items}{no}. {nama} - {qty} {satuan} @ Rp{hargaSatuan} = Rp{totalItem} ({catatan}){/items}</code></li></ol></div></div>
 
-<!-- ============ HELP ============ -->
-<section id="panel-help" class="hidden">
-<h2>Cara Pakai</h2>
-<ol style="font-size:14px;line-height:2">
-<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK (nomor SPK pakai format cepat otomatis), penyedia, pejabat (droplist), anggaran, nomor dokumen, rincian barang.</li>
-<li>Kolom tarif PPh otomatis menyesuaikan PPh 22, 23, atau Final yang dipilih.</li>
-<li>Buka tab <b>Dokumen &amp; Cetak</b> untuk preview dan cetak/unduh word.</li></ol>
-<p class="note">Semua pemrosesan di browser — data tidak dikirim ke server.</p>
-</section>
+  <div class="page hidden" id="page-dbPen"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Penyedia</h1><p>Simpan data rekanan sekali, lalu pilih di form Penyedia.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Penyedia</h2><button class="btn primary" onclick="openDbEditor('penyedia',-1)">+ Tambah Penyedia</button></div><div id="dbBox-penyedia"></div></div></div>
+  <div class="page hidden" id="page-dbPeg"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Pejabat Penandatangan</h1><p>Simpan PPK, PPTK, PA, dan Bendahara; pilih di form Pejabat.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Pejabat</h2><button class="btn primary" onclick="openDbEditor('pejabat',-1)">+ Tambah Pejabat</button></div><div id="dbBox-pejabat"></div></div></div>
+  <div class="page hidden" id="page-dbAng"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Anggaran</h1><p>Simpan paket anggaran, lalu pilih di form Anggaran.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Anggaran</h2><button class="btn primary" onclick="openDbEditor('anggaran',-1)">+ Tambah Anggaran</button></div><div id="dbBox-anggaran"></div></div></div>
+
+  <div class="page hidden" id="page-help"><div class="page-head"><div class="eyebrow">Panduan</div><h1>Bantuan</h1><p>Alur singkat penggunaan aplikasi.</p></div><div class="panel"><ol class="note" style="font-size:13px;line-height:2"><li>Isi <b>Kontrak / SPK</b>, lalu pilih <b>Penyedia</b> dari Data Penyedia.</li><li>Pilih <b>Pejabat</b> dari Data Pejabat dan <b>Anggaran</b> dari Data Anggaran.</li><li>Isi <b>Nomor Dokumen</b> dan <b>Rincian Barang</b>; pajak dihitung otomatis.</li><li>Buka <b>Dokumen &amp; Cetak</b> untuk preview, cetak, atau unduh Word.</li></ol><p class="note">Semua pemrosesan di browser &mdash; data tidak dikirim ke server.</p></div></div>
+
+ </div>
+ <footer>Pengadaan Praktis <span>&middot;</span> Prototipe lokal <span>&middot;</span> Data hanya tersimpan di browser ini</footer>
 </main>
 </div>
 <div id="printArea"></div>
-
+<div class="toast" id="toast" role="status"></div>
 <script>
 /* ================= UTIL ================= */
 const $=id=>document.getElementById(id);
@@ -710,4 +737,144 @@ function buildAll(){
  buildForms();renderChecklist();buildDocList();
 }
 buildAll();save();
-</script></body></html>
+</script><script>/* ================= NAVIGASI MODEL RUANG SPJ ================= */
+const PAGES={dashboard:'Dashboard',kontrak:'Kontrak / SPK',rekanan:'Penyedia & Rekening',pejabat:'Pejabat Penandatangan',anggaran:'Anggaran',nomor:'Nomor Dokumen',items:'Rincian Barang',pajak:'Pajak',docs:'Dokumen & Cetak',tmpl:'Template DOCX',dbPen:'Data Penyedia',dbPeg:'Data Pejabat',dbAng:'Data Anggaran',help:'Bantuan'};
+function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2600)}
+function toggleSidebar(){$('sidebar').classList.toggle('open')}
+function goPage(id){
+ if(!PAGES[id])return;
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='page-'+id));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===id));
+ $('crumb').textContent=PAGES[id];
+ if(id==='dashboard')renderDashboard();
+ if(id==='docs'){buildDocList();renderPreview()}
+ if(DBPANEL[id])renderDbPanel(DBPANEL[id]);
+ if(location.protocol.indexOf('http')===0)history.replaceState(null,'','#'+id);
+ document.querySelector('.main').scrollTo?document.querySelector('.main').scrollTo(0,0):window.scrollTo(0,0);
+}
+function goSec(id){goPage(id)}
+function showTab(t){goPage(t==='form'?'kontrak':t)}
+
+/* ================= DATABASE ================= */
+const DBDEF={
+ penyedia:{title:'Data Penyedia',fields:FIELDS.rekanan,key:'namaPenyedia',label:'Penyedia',page:'dbPen'},
+ pejabat:{title:'Data Pejabat',fields:[['nama','Nama Lengkap & Gelar'],['nip','NIP'],['jabatan','Jabatan / Keterangan'],['peran','Peran di Dokumen','select-peran']],key:'nama',label:'Pejabat',page:'dbPeg'},
+ anggaran:{title:'Data Anggaran',fields:FIELDS.anggaran,key:'program',label:'Anggaran',page:'dbAng'}
+};
+const DBPANEL={dbPen:'penyedia',dbPeg:'pejabat',dbAng:'anggaran'};
+const PERAN=['PPK','PPTK','PA','Bendahara','Lainnya'];
+function inferPeran(j){j=(j||'').toLowerCase();if(j.indexOf('bendahara')>=0)return'Bendahara';if(j.indexOf('pptk')>=0)return'PPTK';if(j.indexOf('kepala dinas')>=0||j.indexOf(' pa')>=0)return'PA';if(j.indexOf('ppk')>=0)return'PPK';return'Lainnya'}
+function normalizeDb(){
+ const cur=D();
+ if(!store.db)store.db={};
+ if(!store.dbInit){
+  if(!Array.isArray(store.db.penyedia))store.db.penyedia=[];
+  if(!store.db.penyedia.length){const r={};FIELDS.rekanan.forEach(f=>r[f[0]]=cur[f[0]]!==undefined?cur[f[0]]:(DEFAULT[f[0]]||''));store.db.penyedia.push(r)}
+  if(!Array.isArray(store.db.pejabat)||!store.db.pejabat.length){const src=store.masterPejabat&&store.masterPejabat.length?store.masterPejabat:DEFAULT_PEJABAT;store.db.pejabat=src.map(m=>({nama:m.nama||'',nip:m.nip||'',jabatan:m.jabatan||'',peran:m.peran||inferPeran(m.jabatan)}))}
+  if(!Array.isArray(store.db.anggaran))store.db.anggaran=[];
+  if(!store.db.anggaran.length){const r={};FIELDS.anggaran.forEach(f=>r[f[0]]=cur[f[0]]!==undefined?cur[f[0]]:(DEFAULT[f[0]]||''));store.db.anggaran.push(r)}
+  store.dbInit=true;
+ }
+ if(!Array.isArray(store.db.penyedia))store.db.penyedia=[];
+ if(!Array.isArray(store.db.pejabat))store.db.pejabat=[];
+ if(!Array.isArray(store.db.anggaran))store.db.anggaran=[];
+ store.db.pejabat.forEach(m=>{if(!m.peran)m.peran=inferPeran(m.jabatan)});
+ store.masterPejabat=store.db.pejabat;
+}
+let dbEdit={type:null,idx:-1};
+function dbPicker(type){
+ const def=DBDEF[type],recs=store.db[type]||[],cur=D()['_db'+type];
+ let opts='<option value="">-- Pilih dari Database '+def.label+' --</option>';
+ recs.forEach((r,i)=>{opts+='<option value="'+i+'" '+(+cur===i?'selected':'')+'>'+esc(r[def.key]||'(tanpa nama)')+'</option>'});
+ return '<div style="grid-column:1/-1;background:var(--teal2);border:1px solid #cde6df;border-radius:10px;padding:11px 12px"><label class="fld" style="color:#087f78">Pilih dari Database '+def.label+'</label><div class="row-actions"><select style="flex:1;min-width:200px" onchange="applyDb(\''+type+'\',this.value)">'+opts+'</select><button class="btn sm" onclick="goPage(\''+def.page+'\')">Kelola DB</button></div></div>';
+}
+function applyDb(type,idx){
+ if(idx===''||idx===undefined||idx===null)return;
+ const rec=(store.db[type]||[])[+idx];if(!rec)return;
+ const d=D();
+ if(type==='pejabat'){
+  const peran=rec.peran||inferPeran(rec.jabatan);
+  if(peran==='PPK'){d.namaPpk=rec.nama;d.nipPpk=rec.nip}
+  else if(peran==='PPTK'){d.namaPptk=rec.nama;d.nipPptk=rec.nip}
+  else if(peran==='PA'){d.namaPa=rec.nama;d.nipPa=rec.nip;d.jabatanPa=rec.jabatan}
+  else if(peran==='Bendahara'){d.namaBendahara=rec.nama;d.nipBendahara=rec.nip}
+  else{toast('Peran pejabat belum diatur. Ubah di Data Pejabat.');return}
+ }else{
+  DBDEF[type].fields.forEach(f=>{if(rec[f[0]]!==undefined)d[f[0]]=rec[f[0]]});
+ }
+ d['_db'+type]=+idx;
+ save();buildForms();recalc();renderChecklist();renderDashboard();
+ toast('Data '+DBDEF[type].label+' diterapkan ke proyek aktif.');
+}
+function dbSummary(type,r){
+ if(type==='penyedia')return [r.pimpinan,r.kotaPenyedia,r.noRekening?'No. Rek '+r.noRekening:''].filter(Boolean).join(' | ');
+ if(type==='pejabat')return [r.nip,r.jabatan,r.peran].filter(Boolean).join(' | ');
+ return [r.sumberDana,r.tahunAnggaran,r.nilaiKontrak?('Rp '+rp(r.nilaiKontrak)):''].filter(Boolean).join(' | ');
+}
+function renderDbPanel(type){
+ const box=$('dbBox-'+type);if(!box)return;
+ const def=DBDEF[type],recs=store.db[type]||[];
+ let h='';
+ if(dbEdit.type===type){
+  const rec=dbEdit.idx>=0?(recs[dbEdit.idx]||{}):{};
+  h+='<div class="dbEditor" id="dbEditor"><b>'+(dbEdit.idx>=0?'Ubah ':'Tambah ')+def.label+'</b><div class="grid" style="margin-top:10px">';
+  def.fields.forEach(f=>{
+   const v=rec[f[0]]||'';
+   if(f[2]==='select-peran')h+='<div><label class="fld">'+f[1]+'</label><select data-db-f="'+f[0]+'">'+PERAN.map(o=>'<option '+(v===o?'selected':'')+'>'+o+'</option>').join('')+'</select></div>';
+   else h+='<div'+(f[3]?' style="grid-column:span '+f[3]+'"':'')+'><label class="fld">'+f[1]+'</label><input data-db-f="'+f[0]+'" value="'+esc(v)+'"></div>';
+  });
+  h+='</div><div class="row-actions" style="margin-top:12px"><button class="btn primary" onclick="saveDb(\''+type+'\')">Simpan</button><button class="btn" onclick="closeDbEditor(\''+type+'\')">Batal</button></div></div>';
+ }
+ if(!recs.length)h+='<p class="note">Belum ada data tersimpan. Klik tombol &quot;+ Tambah&quot; di atas.</p>';
+ else h+=recs.map((r,i)=>'<div class="dbCard"><b>'+esc(r[def.key]||'(tanpa nama)')+'</b><div class="note">'+esc(dbSummary(type,r))+'</div><div class="row-actions"><button class="btn sm primary" onclick="applyDb(\''+type+'\','+i+')">Pakai</button><button class="btn sm" onclick="openDbEditor(\''+type+'\','+i+')">Ubah</button><button class="btn sm danger" onclick="delDb(\''+type+'\','+i+')">Hapus</button></div></div>').join('');
+ box.innerHTML=h;
+}
+function openDbEditor(type,idx){dbEdit={type,idx:+idx};renderDbPanel(type)}
+function closeDbEditor(type){dbEdit={type:null,idx:-1};renderDbPanel(type)}
+function saveDb(type){
+ const rec={};
+ document.querySelectorAll('#dbEditor [data-db-f]').forEach(el=>rec[el.dataset.dbF]=el.value.trim());
+ if(!rec[DBDEF[type].key]){toast('Kolom "'+DBDEF[type].label+'" wajib diisi.');return}
+ if(type==='pejabat'&&!rec.peran)rec.peran=inferPeran(rec.jabatan);
+ const recs=store.db[type];
+ if(dbEdit.idx>=0&&dbEdit.idx<recs.length)recs[dbEdit.idx]=rec;else recs.push(rec);
+ store.masterPejabat=store.db.pejabat;
+ dbEdit={type:null,idx:-1};save();renderDbPanel(type);buildForms();
+ toast('Data tersimpan.');
+}
+function delDb(type,i){
+ if(!confirm('Hapus data ini dari database?'))return;
+ store.db[type].splice(i,1);store.masterPejabat=store.db.pejabat;
+ save();renderDbPanel(type);buildForms();toast('Data dihapus.');
+}
+
+/* ================= DASHBOARD ================= */
+function renderDashboard(){
+ const p=pajak(),d=D();
+ if($('stNilai'))$('stNilai').textContent='Rp '+rp(p.nilai);
+ if($('stItem'))$('stItem').textContent=String((d.items||[]).length);
+ if($('stPajak'))$('stPajak').textContent='Rp '+rp(p.totalPajak);
+ if($('stNetto'))$('stNetto').textContent='Rp '+rp(p.netto);
+ if($('stProyek'))$('stProyek').textContent=store.projects[store.active].name;
+ if($('brandTa'))$('brandTa').textContent='TA '+(d.tahunAnggaran||new Date().getFullYear());
+ const req=[['uraianPekerjaan','Uraian pekerjaan','kontrak'],['namaPenyedia','Penyedia','rekanan'],['namaPpk','PPK','pejabat'],['nilaiKontrak','Nilai kontrak','anggaran'],[(d.items||[]).length?'items':'','Rincian barang','items']];
+ const ok=req.filter(r=>r[0]&&String(d[r[0]]||'').trim()).length;
+ if($('dashCheckCount'))$('dashCheckCount').textContent=ok+'/'+req.length;
+ if($('dashCheck'))$('dashCheck').innerHTML=req.map(r=>'<div class="activity" onclick="goPage(\''+r[2]+'\')"><span class="dot'+(r[0]&&String(d[r[0]]||'').trim()?'':' warn')+'"></span><span><b>'+r[1]+'</b><small>'+(r[0]&&String(d[r[0]]||'').trim()?'Lengkap':'Belum diisi')+'</small></span></div>').join('');
+ if($('dashProject'))$('dashProject').innerHTML='<tr><td><b>'+esc(store.projects[store.active].name)+'</b></td><td>'+esc(d.noSpk||'-')+'</td><td>'+esc(d.namaPenyedia||'-')+'</td><td>'+esc(d.tahunAnggaran||'-')+'</td></tr>';
+}
+
+/* ================= INIT ================= */
+const _saveBase=save;
+save=function(){_saveBase();if($('saveInfo'))$('saveInfo').textContent='Tersimpan otomatis - '+new Date().toLocaleTimeString('id-ID')};
+normalizeDb();
+const _buildForms=buildForms;
+buildForms=function(){
+ _buildForms();
+ if($('f-rekanan'))$('f-rekanan').insertAdjacentHTML('afterbegin',dbPicker('penyedia'));
+ if($('f-anggaran'))$('f-anggaran').insertAdjacentHTML('afterbegin',dbPicker('anggaran'));
+};
+buildForms();
+renderChecklist();
+renderDashboard();
+goPage((location.hash||'#dashboard').replace('#',''));</script></body></html>
