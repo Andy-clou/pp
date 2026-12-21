@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <h2>3. Pejabat (Pilih dari Master / Droplist)</h2><div class="grid" id="f-pejabat"></div>
 <h2>4. Anggaran</h2><div class="grid" id="f-anggaran"></div>
 <h2>5. Nomor &amp; Tanggal Setiap Dokumen</h2>
-<div class="note" style="margin-bottom:8px">Tips: Masukkan nomor urut tengahnya saja (misal <b>7633</b>), prefix <code>440/</code> dan tahun otomatis mengikuti <b>Tahun Anggaran</b> di atas!</div>
+<div class="note" style="margin-bottom:8px">Tips: Masukkan nomor urut tengahnya saja (misal <b>7170.A</b> untuk SPK atau <b>7633</b> untuk BAST), prefix dan tahun otomatis mengikuti <b>Tahun Anggaran</b>!</div>
 <div id="f-nomor"></div>
 <h2>6. Rincian Barang / Pekerjaan</h2>
 <table><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:90px">Qty</th><th style="width:110px">Satuan</th><th style="width:160px">Harga Satuan (Rp)</th><th style="width:160px">Total (Rp)</th><th style="width:120px">Catatan</th><th style="width:50px"></th></tr></thead><tbody id="itemsBody"></tbody></table>
@@ -115,8 +115,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <section id="panel-help" class="hidden">
 <h2>Cara Pakai</h2>
 <ol style="font-size:14px;line-height:2">
-<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK, penyedia, pejabat (droplist), anggaran, nomor dokumen, rincian barang.</li>
-<li>Kolom tarif PPh akan otomatis menyesuaikan saat jenis PPh (PPh 22 / PPh 23 / PPh 21) dipilih di droplist.</li>
+<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK (nomor SPK pakai format cepat otomatis), penyedia, pejabat (droplist), anggaran, nomor dokumen, rincian barang.</li>
+<li>Kolom tarif PPh otomatis menyesuaikan PPh 22, 23, atau Final yang dipilih.</li>
 <li>Buka tab <b>Dokumen &amp; Cetak</b> untuk preview dan cetak/unduh word.</li></ol>
 <p class="note">Semua pemrosesan di browser — data tidak dikirim ke server.</p>
 </section>
@@ -152,7 +152,7 @@ const DEFAULT_PEJABAT=[
 
 /* ================= FIELD DEFINISI ================= */
 const FIELDS={
-kontrak:[['uraianPekerjaan','Uraian Pekerjaan','text',2],['noSpk','Nomor SPK'],['tanggalSpk','Tanggal SPK','date'],['tempatSpk','Tempat SPK (kota)'],['locSth','Lokasi Serah Terima'],['tglSelesai','Tanggal Penyelesaian / Serah Terima','date'],['persen','Progres Fisik (%)'],['jangkaWaktu','Jangka Waktu Pelaksanaan']],
+kontrak:[['uraianPekerjaan','Uraian Pekerjaan','text',2],['tanggalSpk','Tanggal SPK','date'],['tempatSpk','Tempat SPK (kota)'],['locSth','Lokasi Serah Terima'],['tglSelesai','Tanggal Penyelesaian / Serah Terima','date'],['persen','Progres Fisik (%)'],['jangkaWaktu','Jangka Waktu Pelaksanaan']],
 rekanan:[['namaPenyedia','Nama Penyedia / Perusahaan'],['pimpinan','Nama Pimpinan / Direktur'],['jabatanPenyedia','Jabatan Pimpinan'],['alamatPenyedia','Alamat Penyedia','text',2],['kotaPenyedia','Kota Penyedia'],['noRekening','Nomor Rekening'],['namaBank','Bank & Cabang'],['atasNamaRek','Atas Nama Rekening'],['telepon','Telepon / WA'],['email','Email']],
 pejabat:[['namaPpk','Nama PPK','select-ppk'],['nipPpk','NIP PPK'],['namaPptk','Nama PPTK','select-pptk'],['nipPptk','NIP PPTK'],['namaPa','Nama Kepala Dinas / PA','select-pa'],['nipPa','NIP PA'],['jabatanPa','Jabatan PA'],['namaBendahara','Nama Bendahara Pengeluaran','select-bendahara'],['nipBendahara','NIP Bendahara'],['instansi','Instansi'],['kabupaten','Kabupaten'],['kota','Kota (tempat dokumen)']],
 anggaran:[['program','Program','text',2],['kegiatan','Kegiatan','text',2],['subKegiatan','Kode Sub Kegiatan'],['subKegiatanUraian','Uraian Sub Kegiatan'],['kodeRekening','Kode Rekening'],['sumberDana','Sumber Dana'],['noDpa','Nomor & Tgl DPA/DPPA'],['tahunAnggaran','Tahun Anggaran'],['nilaiKontrak','Nilai Kontrak (Rp)'],['caraBayar','Cara Pembayaran']],
@@ -170,6 +170,7 @@ const DOCDEF=[
 const getSuffix=(key,tahun)=>{
  const th = tahun || '2026';
  switch(key){
+  case 'noSpk': return `/SPK/DINKES/${th}`;
   case 'noRiksa': return `/BA-RIKSA/DINKES-1/${th}`;
   case 'noPenyelesaian': return `/BA-PENY/DINKES-1/${th}`;
   case 'noBast1': return `/BA-STHP/DINKES-1/${th}`;
@@ -180,8 +181,8 @@ const getSuffix=(key,tahun)=>{
  }
 };
 
-const DOCNUM_KEYS=['noRiksa','noPenyelesaian','noBast1','noBast2','noBayar','noPencairan','noPermohonanPT'];
-const DOCNUM_LABELS={noRiksa:'No. BA Riksa',noPenyelesaian:'No. BA Penyelesaian',noBast1:'No. BAST Penyedia→PPK',noBast2:'No. BAST PPK→PA',bayar:'No. BA Bayar',noPencairan:'No. Surat Pencairan',noPermohonanPT:'No. Permohonan Penyedia'};
+const DOCNUM_KEYS=['noSpk','noRiksa','noPenyelesaian','noBast1','noBast2','noBayar','noPencairan','noPermohonanPT'];
+const DOCNUM_LABELS={noSpk:'Nomor SPK',noRiksa:'No. BA Riksa',noPenyelesaian:'No. BA Penyelesaian',noBast1:'No. BAST Penyedia→PPK',noBast2:'No. BAST PPK→PA',bayar:'No. BA Bayar',noPencairan:'No. Surat Pencairan',noPermohonanPT:'No. Permohonan Penyedia'};
 const DOCDATE={riksa:'tglRiksa',penyelesaian:'tglSerah',bast1:'tglSerah',bast2:'tglSerah',bayar:'tglBayar',pencairan:'tglPencairan',kwitansi:'tglSerah',permohonanPT:'tglPermohonan'};
 const DOCDATE_LABEL={riksa:'Tgl BA Riksa',penyelesaian:'Tgl Penyelesaian/Serah Terima',bast1:'Tgl BAST 1',bast2:'Tgl BAST 2',bayar:'Tgl BA Bayar',pencairan:'Tgl Pencairan',kwitansi:'Tgl Kwitansi',permohonanPT:'Tgl Permohonan PT'};
 
@@ -216,7 +217,6 @@ function fieldInput(name,label,type,span){
   inp=`<select data-f="${name}" onchange="onSelectPPh(this.value)">
    <option ${v==='PPh 22'?'selected':''}>PPh 22</option>
    <option ${v==='PPh 23'?'selected':''}>PPh 23</option>
-   <option ${v==='PPh 21'?'selected':''}>PPh 21</option>
    <option ${v==='PPh Final'?'selected':''}>PPh Final</option>
   </select>`;
  }
@@ -235,7 +235,6 @@ function onSelectPPh(val){
  d.jenisPPh=val;
  if(val==='PPh 22')d.tarifPPh='1.5';
  else if(val==='PPh 23')d.tarifPPh='2';
- else if(val==='PPh 21')d.tarifPPh='5';
  else if(val==='PPh Final')d.tarifPPh='0.5';
  save();buildForms();
 }
@@ -275,7 +274,7 @@ function buildForms(){
    nomHTML+=`<div><label>${label}</label>
     <div style="display:flex;align-items:center;gap:4px">
      <span style="font-size:11px;color:var(--mut);background:#f0f2f5;padding:8px 6px;border-radius:6px;border:1px solid var(--line2)">440/</span>
-     <input data-nomor-key="${key}" value="${esc(mid)}" placeholder="7633" style="text-align:center;font-weight:600" oninput="onNomorInput('${key}')">
+     <input data-nomor-key="${key}" value="${esc(mid)}" placeholder="7170.A" style="text-align:center;font-weight:600" oninput="onNomorInput('${key}')">
      <span style="font-size:10.5px;color:var(--mut);background:#f0f2f5;padding:8px 4px;border-radius:6px;border:1px solid var(--line2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(suffix)}">${esc(suffix)}</span>
     </div></div>`;
   }
