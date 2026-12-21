@@ -13,7 +13,7 @@ header{background:#ffffffd9;backdrop-filter:blur(10px);border-bottom:1px solid v
 header h1{font-size:16px;font-weight:650;margin:0;display:flex;align-items:center;gap:9px;letter-spacing:-.2px}header small{display:block;color:var(--mut);font-weight:400;font-size:12px;margin-top:2px}
 .logo{width:26px;height:26px;border-radius:8px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.5px}
 .btn{background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);font-family:inherit;transition:background .15s,border-color .15s,box-shadow .15s}
-.btn:hover{background:#f9fafb;border-color:#c3c8d4}.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.p:hover{background:var(--acc-h)}.btn.g{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.g:hover{background:#047857}.btn.r{background:#fff;color:var(--bad);border-color:#f3c6c6}.btn.r:hover{background:var(--bad-soft)}.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn:hover{background:#f9fafb;border-color:#c3c8d4}.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.p:hover{background:var(--acc-h)}.btn.g{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.g:hover{background:#047857}.btn.r{background:#fff;color:var(--bad);border-color:var(--f3c6c6)}.btn.r:hover{background:var(--bad-soft)}.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
 nav{display:flex;gap:4px;padding:16px 24px 0;flex-wrap:wrap}.tab{background:transparent;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:13px;color:var(--mut);font-family:inherit;transition:background .15s,color .15s,box-shadow .15s}.tab:hover{background:#e9ebf0;color:var(--text)}.tab.on{background:#fff;color:var(--acc);box-shadow:0 0 0 1px var(--line),0 1px 2px #0000000d}
 main{background:var(--card);margin:12px 24px 24px;border-radius:16px;padding:24px;border:1px solid var(--line);box-shadow:0 1px 2px #00000008}
 h2{font-size:14px;font-weight:650;margin:28px 0 10px;color:var(--text);display:flex;align-items:center;gap:8px}h2:first-of-type{margin-top:8px}h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--acc)}
@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <h2>3. Pejabat (Pilih dari Master / Droplist)</h2><div class="grid" id="f-pejabat"></div>
 <h2>4. Anggaran</h2><div class="grid" id="f-anggaran"></div>
 <h2>5. Nomor &amp; Tanggal Setiap Dokumen</h2>
-<div class="note" style="margin-bottom:8px">Tips: Masukkan nomor urut tengahnya saja (misal <b>7633</b>), format <code>440/.../2026</code> terisi otomatis!</div>
+<div class="note" style="margin-bottom:8px">Tips: Masukkan nomor urut tengahnya saja (misal <b>7633</b>), prefix <code>440/</code> dan tahun otomatis mengikuti <b>Tahun Anggaran</b> di atas!</div>
 <div id="f-nomor"></div>
 <h2>6. Rincian Barang / Pekerjaan</h2>
 <table><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:90px">Qty</th><th style="width:110px">Satuan</th><th style="width:160px">Harga Satuan (Rp)</th><th style="width:160px">Total (Rp)</th><th style="width:120px">Catatan</th><th style="width:50px"></th></tr></thead><tbody id="itemsBody"></tbody></table>
@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <section id="panel-help" class="hidden">
 <h2>Cara Pakai</h2>
 <ol style="font-size:14px;line-height:2">
-<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK, penyedia, pejabat (droplist), anggaran, nomor dokumen (cukup ketik nomor tengahnya saja), rincian barang.</li>
+<li>Buka tab <b>Form Data</b>, isi sekali: kontrak/SPK, penyedia, pejabat (droplist), anggaran (termasuk Tahun Anggaran), nomor dokumen (ketik nomor tengahnya saja, tahun di belakang otomatis mengikuti Tahun Anggaran), rincian barang.</li>
 <li>Gunakan tombol <b>Kelola Master Pejabat</b> untuk menambah/mengubah daftar pejabat kantor.</li>
 <li>Buka tab <b>Dokumen &amp; Cetak</b> untuk preview dan cetak/unduh word.</li></ol>
 <p class="note">Semua pemrosesan di browser — data tidak dikirim ke server.</p>
@@ -167,16 +167,22 @@ const DOCDEF=[
  ['permohonanPT','Surat Permohonan Pembayaran (Penyedia)'],['pernyataan','Surat Pernyataan Rekening'],
  ['faktur','Faktur'],['pengantar','Surat Pengantar Barang'],['ringkasan','Ringkasan Kontrak']];
 
-/* Definisi format nomor surat (Prefix dan Suffix otomatis, user tinggal ketik nomor tengahnya) */
-const DOCNUM_CONFIG={
- noRiksa:{label:'No. BA Riksa',prefix:'440/',suffix:'/BA-RIKSA/DINKES-1/2026'},
- noPenyelesaian:{label:'No. BA Penyelesaian',prefix:'440/',suffix:'/BA-PENY/DINKES-1/2026'},
- noBast1:{label:'No. BAST Penyedia→PPK',prefix:'440/',suffix:'/BA-STHP/DINKES-1/2026'},
- noBast2:{label:'No. BAST PPK→PA',prefix:'440/',suffix:'/BA-STHP/PPK-PA/DINKES-1/2026'},
- noBayar:{label:'No. BA Bayar',prefix:'440/',suffix:'/BA-BAYAR/DINKES-1/2026'},
- noPencairan:{label:'No. Surat Pencairan',prefix:'440/',suffix:'/DINKES-1/2026'},
- noPermohonanPT:{label:'No. Permohonan Penyedia',prefix:'',suffix:''}
+/* Fungsi pembuat suffix nomor dengan tahun berjalan otomatis */
+const getSuffix=(key,tahun)=>{
+ const th = tahun || '2026';
+ switch(key){
+  case 'noRiksa': return `/BA-RIKSA/DINKES-1/${th}`;
+  case 'noPenyelesaian': return `/BA-PENY/DINKES-1/${th}`;
+  case 'noBast1': return `/BA-STHP/DINKES-1/${th}`;
+  case 'noBast2': return `/BA-STHP/PPK-PA/DINKES-1/${th}`;
+  case 'noBayar': return `/BA-BAYAR/DINKES-1/${th}`;
+  case 'noPencairan': return `/DINKES-1/${th}`;
+  default: return '';
+ }
 };
+
+const DOCNUM_KEYS=['noRiksa','noPenyelesaian','noBast1','noBast2','noBayar','noPencairan','noPermohonanPT'];
+const DOCNUM_LABELS={noRiksa:'No. BA Riksa',noPenyelesaian:'No. BA Penyelesaian',noBast1:'No. BAST Penyedia→PPK',noBast2:'No. BAST PPK→PA',bayar:'No. BA Bayar',noPencairan:'No. Surat Pencairan',noPermohonanPT:'No. Permohonan Penyedia'};
 const DOCDATE={riksa:'tglRiksa',penyelesaian:'tglSerah',bast1:'tglSerah',bast2:'tglSerah',bayar:'tglBayar',pencairan:'tglPencairan',kwitansi:'tglSerah',permohonanPT:'tglPermohonan'};
 const DOCDATE_LABEL={riksa:'Tgl BA Riksa',penyelesaian:'Tgl Penyelesaian/Serah Terima',bast1:'Tgl BAST 1',bast2:'Tgl BAST 2',bayar:'Tgl BA Bayar',pencairan:'Tgl Pencairan',kwitansi:'Tgl Kwitansi',permohonanPT:'Tgl Permohonan PT'};
 
@@ -232,21 +238,34 @@ function buildForms(){
  for(const sec of ['kontrak','rekanan','pejabat','anggaran','pajak'])
   $('f-'+sec).innerHTML=FIELDS[sec].map(f=>fieldInput(f[0],f[1],f[2],f[3])).join('');
  
- // Render nomor surat cepat (prefix + middle + suffix)
+ const d=D();
+ const tahun = d.tahunAnggaran || new Date().getFullYear().toString();
+
+ // Render nomor surat cepat (prefix 440/ + middle + suffix otomatis berdasarkan tahun)
  let nomHTML='<div class="grid">';
- for(const key of Object.keys(DOCNUM_CONFIG)){
-  const cfg=DOCNUM_CONFIG[key];
-  const fullVal=D()[key]||'';
+ DOCNUM_KEYS.forEach(key=>{
+  const label=DOCNUM_LABELS[key];
+  const fullVal=d[key]||'';
+  const prefix='440/';
+  const suffix=getSuffix(key,tahun);
   let mid=fullVal;
-  if(cfg.prefix && fullVal.startsWith(cfg.prefix))mid=mid.slice(cfg.prefix.length);
-  if(cfg.suffix && fullVal.endsWith(cfg.suffix))mid=mid.slice(0,mid.length-cfg.suffix.length);
-  nomHTML+=`<div><label>${cfg.label}</label>
-   <div style="display:flex;align-items:center;gap:4px">
-    ${cfg.prefix?`<span style="font-size:11px;color:var(--mut);background:#f0f2f5;padding:8px 6px;border-radius:6px;border:1px solid var(--line2)">${esc(cfg.prefix)}</span>`:''}
-    <input data-nomor-key="${key}" value="${esc(mid)}" placeholder="7633" style="text-align:center;font-weight:600" oninput="onNomorInput('${key}')">
-    ${cfg.suffix?`<span style="font-size:10.5px;color:var(--mut);background:#f0f2f5;padding:8px 4px;border-radius:6px;border:1px solid var(--line2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(cfg.suffix)}">${esc(cfg.suffix)}</span>`:''}
-   </div></div>`;
- }
+  if(key!=='noPermohonanPT'){
+   if(fullVal.startsWith(prefix))mid=mid.slice(prefix.length);
+   if(suffix&&mid.endsWith(suffix))mid=mid.slice(0,mid.length-suffix.length);
+  }
+  
+  if(key==='noPermohonanPT'){
+   nomHTML+=`<div><label>${label}</label><input data-nomor-key="${key}" value="${esc(fullVal)}" oninput="onNomorInput('${key}')" placeholder="Kosongkan jika otomatis"></div>`;
+  }else{
+   nomHTML+=`<div><label>${label}</label>
+    <div style="display:flex;align-items:center;gap:4px">
+     <span style="font-size:11px;color:var(--mut);background:#f0f2f5;padding:8px 6px;border-radius:6px;border:1px solid var(--line2)">440/</span>
+     <input data-nomor-key="${key}" value="${esc(mid)}" placeholder="7633" style="text-align:center;font-weight:600" oninput="onNomorInput('${key}')">
+     <span style="font-size:10.5px;color:var(--mut);background:#f0f2f5;padding:8px 4px;border-radius:6px;border:1px solid var(--line2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(suffix)}">${esc(suffix)}</span>
+    </div></div>`;
+  }
+ });
+
  for(const k of Object.keys(DOCDATE_LABEL)){
   const fName=DOCDATE[k]||'tglSerah';
   nomHTML+=fieldInput(fName,DOCDATE_LABEL[k],'date');
@@ -255,7 +274,9 @@ function buildForms(){
  $('f-nomor').innerHTML=nomHTML;
 
  document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{
-  D()[el.dataset.f]=el.value;save();recalc();renderChecklist();
+  D()[el.dataset.f]=el.value;
+  save();recalc();renderChecklist();
+  if(el.dataset.f==='tahunAnggaran')buildForms(); // update tahun otomatis di nomor surat jika tahun diubah
   if(el.dataset.f==='nilaiKontrak')el.value=el.value.replace(/[^\d]/g,'')?rp(el.value.replace(/[^\d]/g,''))==el.value?el.value:el.value:el.value;
  }));
  document.querySelector('[data-f="nilaiKontrak"]')?.addEventListener('blur',e=>{e.target.value=rp(num(e.target.value))});
@@ -263,11 +284,13 @@ function buildForms(){
 }
 
 function onNomorInput(key){
- const cfg=DOCNUM_CONFIG[key];
+ const d=D();
+ const tahun = d.tahunAnggaran || new Date().getFullYear().toString();
  const inp=document.querySelector(`[data-nomor-key="${key}"]`);
  if(!inp)return;
  const mid=inp.value.trim();
- D()[key]=cfg.prefix + mid + cfg.suffix;
+ if(key==='noPermohonanPT'){d[key]=mid}
+ else{d[key]='440/' + mid + getSuffix(key,tahun);}
  save();
 }
 
@@ -503,7 +526,7 @@ function docHTML(key){
   <p>${esc(d.kotaPenyedia||d.kota)}, ${esc(fmtTglSingkat(tglS))}</p>
   <div style="width:70mm" class="ctr">${esc(d.namaPenyedia)}<div class="sign"></div><div class="nama">${esc(d.pimpinan)}</div><div>${esc(d.jabatanPenyedia||'Direktur')}</div></div>
   <div style="page-break-before:always"></div>
-  <p>Kepada Yth.<br>${esc(d.instansi)}<br>Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}<br>di-<br>&nbsp; Tempat</p>
+  <p>Kepada Yth,<br>${esc(d.instansi)}<br>Kab. ${esc((d.kabupaten||'').replace(/^Kabupaten /i,''))}<br>di-<br>&nbsp; Tempat</p>
   <div class="jdl">SURAT PENGANTAR BARANG</div><p>No. ${esc(d.noFaktur||'........................')}</p>
   <table><tr><th class="ctr" style="width:8%">No</th><th>Jenis Barang</th><th class="ctr" style="width:22%">Qtt</th></tr>
   ${(d.items||[]).map((it,i)=>`<tr><td class="ctr">${i+1}</td><td>${esc(it.nama)}</td><td class="ctr">${esc(it.qty)} ${esc(it.satuan)}</td></tr>`).join('')}</table>
