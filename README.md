@@ -42,6 +42,7 @@ lalu buka http://localhost:8765/
 
 ### Alur singkat
 
+0. Menu **KERJA → Input Cepat** adalah jalur utama: pilih Penyedia/Paket Anggaran/Pejabat dari database, isi 5 field pokok, ketik satu nomor urut — sisanya otomatis. Form rinci tetap ada di **FORM LENGKAP (OPSIONAL)**.
 1. Menu **Data Master → Data Anggaran** → klik **Impor DPA**, pilih file DPA/DPPA, periksa hasilnya, lalu **Simpan**.
 2. Lakukan pula untuk **Data Penyedia** dan **Data Pejabat** agar tinggal dipilih di form.
 3. Menu **KERJA** → isi Kontrak/SPK, pilih Penyedia & Pejabat, isi Nomor Dokumen dan Rincian Barang.

@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px 'Plus Jakarta Sans
 .brand{display:flex;gap:11px;align-items:center;color:#fff;text-decoration:none;padding:2px 10px 26px}
 .brand-mark{width:39px;height:39px;flex:none;filter:drop-shadow(0 4px 10px rgba(45,212,191,.35))}
 .brand-mark svg{width:100%;height:100%;display:block}
-.brand b{font:800 21px 'Plus Jakarta Sans','Segoe UI',sans-serif;letter-spacing:-1px}
+.brand b{font:800 18px 'Plus Jakarta Sans','Segoe UI',sans-serif;letter-spacing:-.6px;white-space:nowrap}
 .brand b span{color:#69c6ad}
 .brand small{display:block;font-size:8px;letter-spacing:1.45px;color:#9fb6c0;margin-top:2px}
 .brand-ta{display:block;font-size:9px;color:#69c6ad;font-weight:700;margin-top:2px}
@@ -106,6 +106,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
  <nav id="nav">
   <label>KERJA</label>
   <a class="active" href="#dashboard" data-page="dashboard" onclick="goPage('dashboard')"><i>&#128202;</i>Dashboard</a>
+  <a href="#quick" data-page="quick" onclick="goPage('quick')"><i>&#9889;</i>Input Cepat</a>
+  <label>FORM LENGKAP (OPSIONAL)</label>
   <a href="#kontrak" data-page="kontrak" onclick="goPage('kontrak')"><i>&#128196;</i>Kontrak / SPK</a>
   <a href="#rekanan" data-page="rekanan" onclick="goPage('rekanan')"><i>&#127970;</i>Penyedia &amp; Rekening</a>
   <a href="#pejabat" data-page="pejabat" onclick="goPage('pejabat')"><i>&#128101;</i>Pejabat Penandatangan</a>
@@ -162,6 +164,45 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
    <div class="panel"><div class="panel-head"><h2>Utilitas Data</h2><small>Cadangan &amp; contoh</small></div><div class="row-actions"><button class="btn sm" onclick="loadExample()">Contoh (PT Verdeq)</button><button class="btn sm danger" onclick="clearAll()">Kosongkan</button><button class="btn sm" onclick="goPage('dbPeg')">Kelola Data Pejabat</button></div></div>
   </div>
 
+  <div class="page hidden" id="page-quick">
+   <div class="page-head"><div class="eyebrow">Input Cepat</div><h1>Isi Data Cepat</h1><p>Pilih dari database, sisanya terisi otomatis. Form rinci tetap tersedia di menu FORM LENGKAP.</p></div>
+   <div class="panel"><div class="panel-head"><h2>1. Pilih dari Database</h2><small>Tiga klik, data langsung masuk</small></div>
+    <div class="grid">
+     <div><label class="fld">Penyedia / Rekanan</label><select id="qPen" onchange="qApply('penyedia',this.value)"></select></div>
+     <div><label class="fld">Paket Anggaran</label><select id="qAng" onchange="qApply('anggaran',this.value)"></select></div>
+     <div style="grid-column:1/-1"><label class="fld">Pejabat Penandatangan</label><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div><label class="fld">PPK</label><select id="qppk" onchange="qApplyPejabat('ppk',this.value)"></select></div>
+      <div><label class="fld">PPTK</label><select id="qpptk" onchange="qApplyPejabat('pptk',this.value)"></select></div>
+      <div><label class="fld">PA</label><select id="qpa" onchange="qApplyPejabat('pa',this.value)"></select></div>
+      <div><label class="fld">Bendahara</label><select id="qbendahara" onchange="qApplyPejabat('bendahara',this.value)"></select></div>
+     </div></div>
+    </div>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>2. Data Pokok</h2><small>Wajib diisi</small></div>
+    <div class="grid">
+     <div style="grid-column:1/-1"><label class="fld">Uraian Pekerjaan</label><input data-qf="uraianPekerjaan" placeholder="Contoh: Penyusunan Perencanaan Teknis Air Limbah"></div>
+     <div><label class="fld">Nilai Kontrak (Rp)</label><input data-qf="nilaiKontrak" inputmode="numeric" placeholder="92690000"></div>
+     <div><label class="fld">Tanggal SPK</label><input type="date" data-qf="tanggalSpk"></div>
+     <div><label class="fld">Tanggal Serah Terima</label><input type="date" data-qf="tglSerah"></div>
+     <div><label class="fld">Tempat SPK</label><input data-qf="tempatSpk" placeholder="Talang Ubi"></div>
+    </div>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>3. Nomor Dokumen</h2><small>Satu nomor, semua berkas ikut</small></div>
+    <div class="grid">
+     <div><label class="fld">Nomor Urut (mis. 7170.A)</label><input id="qBaseNo" placeholder="7170.A" oninput="qSetNomor(this.value)"></div>
+     <div><label class="fld">Tahun Anggaran</label><input id="qTahun" inputmode="numeric" onchange="qSetTahun(this.value)"></div>
+    </div>
+    <p class="note" style="margin-top:8px">Prefix <b>440/</b> dan suffix tiap dokumen ditambahkan otomatis. Nomor per dokumen bisa diperhalus di menu <b>Nomor Dokumen</b> (form lengkap).</p>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>4. Rincian Barang</h2><button class="btn sm primary" onclick="addItem()">+ Tambah Item</button></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:70px">Qty</th><th style="width:90px">Satuan</th><th style="width:130px">Harga Satuan (Rp)</th><th style="width:120px">Total (Rp)</th><th style="width:120px">Catatan</th><th style="width:40px"></th></tr></thead><tbody id="qItemsBody"></tbody></table></div>
+    <p class="note" id="qTotInfo" style="margin-top:8px"></p>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>5. Ringkasan Otomatis</h2><small>Pajak &amp; kelengkapan</small></div>
+    <div class="note" id="qPajakInfo" style="line-height:1.9"></div><div id="qCheck" style="margin-top:12px"></div>
+    <div class="row-actions" style="margin-top:16px"><button class="btn primary" onclick="goPage('docs')">Lihat &amp; Cetak Dokumen &rarr;</button><button class="btn" onclick="goPage('kontrak')">Buka Form Lengkap</button></div>
+   </div>
+  </div>
   <div class="page hidden" id="page-kontrak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Kontrak / SPK</h1><p>Informasi dasar surat perjanjian kerja dan pelaksanaan pekerjaan.</p></div><div class="panel"><div class="grid" id="f-kontrak"></div></div></div>
   <div class="page hidden" id="page-rekanan"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Penyedia &amp; Rekening</h1><p>Pilih penyedia dari database atau isi manual.</p></div><div class="panel"><div class="grid" id="f-rekanan"></div></div><div class="panel"><div class="panel-head"><h2>Impor Data</h2></div><div class="row-actions"><label class="btn sm" style="margin:0">Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label><label class="btn sm" style="margin:0">Impor Word / Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label><button class="btn sm" onclick="goPage('dbPen')">Kelola Data Penyedia</button></div></div></div>
   <div class="page hidden" id="page-pejabat"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pejabat Penandatangan</h1><p>Pilih pejabat dari database; NIP terisi otomatis.</p></div><div class="panel"><div class="grid" id="f-pejabat"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><button class="btn sm" onclick="goPage('dbPeg')">Kelola Data Pejabat</button></div></div></div>
@@ -739,7 +780,7 @@ function buildAll(){
 }
 buildAll();save();
 </script><script>/* ================= NAVIGASI MODEL RUANG SPJ ================= */
-const PAGES={dashboard:'Dashboard',kontrak:'Kontrak / SPK',rekanan:'Penyedia & Rekening',pejabat:'Pejabat Penandatangan',anggaran:'Anggaran',nomor:'Nomor Dokumen',items:'Rincian Barang',pajak:'Pajak',docs:'Dokumen & Cetak',tmpl:'Template DOCX',dbPen:'Data Penyedia',dbPeg:'Data Pejabat',dbAng:'Data Anggaran',help:'Bantuan'};
+const PAGES={dashboard:'Dashboard',quick:'Input Cepat',kontrak:'Kontrak / SPK',rekanan:'Penyedia & Rekening',pejabat:'Pejabat Penandatangan',anggaran:'Anggaran',nomor:'Nomor Dokumen',items:'Rincian Barang',pajak:'Pajak',docs:'Dokumen & Cetak',tmpl:'Template DOCX',dbPen:'Data Penyedia',dbPeg:'Data Pejabat',dbAng:'Data Anggaran',help:'Bantuan'};
 function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2600)}
 function toggleSidebar(){$('sidebar').classList.toggle('open')}
 function goPage(id){
@@ -748,6 +789,7 @@ function goPage(id){
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===id));
  $('crumb').textContent=PAGES[id];
  if(id==='dashboard')renderDashboard();
+ if(id==='quick'){syncQuick();renderItems()}
  if(id==='docs'){buildDocList();renderPreview()}
  if(DBPANEL[id])renderDbPanel(DBPANEL[id]);
  if(location.protocol.indexOf('http')===0)history.replaceState(null,'','#'+id);
@@ -866,6 +908,86 @@ function renderDashboard(){
  if($('dashProject'))$('dashProject').innerHTML='<tr><td><b>'+esc(store.projects[store.active].name)+'</b></td><td>'+esc(d.noSpk||'-')+'</td><td>'+esc(d.namaPenyedia||'-')+'</td><td>'+esc(d.tahunAnggaran||'-')+'</td></tr>';
 }
 
+/* ================= INPUT CEPAT ================= */
+function qOptions(type,selected){
+ const recs=store.db[type]||[];
+ let h='<option value="">-- Pilih --</option>';
+ recs.forEach((r,i)=>{h+='<option value="'+i+'" '+(+selected===i?'selected':'')+'>'+esc(r[DBDEF[type].key]||'(tanpa nama)')+'</option>'});
+ return h;
+}
+function qPejabatOptions(selected){
+ const recs=store.db.pejabat||[];
+ let h='<option value="">-- Pilih --</option>';
+ recs.forEach((r,i)=>{h+='<option value="'+i+'" '+(+selected===i?'selected':'')+'>'+esc(r.nama||'(tanpa nama)')+(r.peran?' ('+esc(r.peran)+')':'')+'</option>'});
+ return h;
+}
+function syncQuick(){
+ const d=D();
+ document.querySelectorAll('[data-qf]').forEach(el=>{if(document.activeElement!==el)el.value=d[el.dataset.qf]||''});
+ let pi=d._dbpenyedia;if(pi===undefined||pi==='')pi=(store.db.penyedia||[]).findIndex(r=>r[DBDEF.penyedia.key]===d.namaPenyedia);
+ let ai=d._dbanggaran;if(ai===undefined||ai==='')ai=(store.db.anggaran||[]).findIndex(r=>r[DBDEF.anggaran.key]===d.program);
+ if($('qPen')&&document.activeElement!==$('qPen'))$('qPen').innerHTML=qOptions('penyedia',pi);
+ if($('qAng')&&document.activeElement!==$('qAng'))$('qAng').innerHTML=qOptions('anggaran',ai);
+ ['ppk','pptk','pa','bendahara'].forEach(r=>{
+  const el=$('q'+r);if(!el||document.activeElement===el)return;
+  const nm={ppk:'namaPpk',pptk:'namaPptk',pa:'namaPa',bendahara:'namaBendahara'}[r];
+  const idx=(store.db.pejabat||[]).findIndex(m=>m.nama===d[nm]);
+  el.innerHTML=qPejabatOptions(idx);
+ });
+ const th=$('qTahun');if(th&&document.activeElement!==th)th.value=d.tahunAnggaran||new Date().getFullYear();
+ const bn=$('qBaseNo');if(bn&&document.activeElement!==bn){
+  let mid=d.noSpk||'';mid=mid.replace(/^440\//,'');
+  const suf=getSuffix('noSpk',d.tahunAnggaran||'');
+  if(suf&&mid.endsWith(suf))mid=mid.slice(0,-suf.length);
+  bn.value=mid;
+ }
+ syncQuickSummary();
+}
+function syncQuickSummary(){
+ const p=pajak(),d=D();
+ if($('qPajakInfo'))$('qPajakInfo').innerHTML='DPP: <b>Rp '+rp(p.dppNilaiLain)+'</b> | PPN: Rp '+rp(p.ppn)+' | PPh: Rp '+rp(p.pph)+' | <b>Diterima bersih: Rp '+rp(p.netto)+'</b>';
+ if($('qTotInfo'))$('qTotInfo').innerHTML='Total rincian: <b>Rp '+rp(p.jmlItem)+'</b>'+(p.jmlItem&&Math.abs(p.jmlItem-p.nilai)>1?' <span class="pill warn">tidak sama dengan nilai kontrak</span>':'');
+ const req=[['uraianPekerjaan','Uraian pekerjaan'],['namaPenyedia','Penyedia'],['namaPpk','PPK'],['nilaiKontrak','Nilai kontrak']];
+ const ok=req.filter(r=>String(d[r[0]]||'').trim()).length;
+ if($('qCheck'))$('qCheck').innerHTML='<div class="chk">Kelengkapan: <b>'+ok+'/'+req.length+'</b> &mdash; '+req.map(r=>(String(d[r[0]]||'').trim()?'<span class="ok">&#10003;</span>':'<span class="no">&#10007;</span>')+' '+r[1]).join(' &nbsp; ')+'</div>';
+}
+function qApply(type,idx){applyDb(type,idx);syncQuick()}
+function qApplyPejabat(role,idx){
+ const rec=(store.db.pejabat||[])[+idx];if(!rec)return;const d=D();
+ if(role==='ppk'){d.namaPpk=rec.nama;d.nipPpk=rec.nip}
+ else if(role==='pptk'){d.namaPptk=rec.nama;d.nipPptk=rec.nip}
+ else if(role==='pa'){d.namaPa=rec.nama;d.nipPa=rec.nip;d.jabatanPa=rec.jabatan}
+ else{d.namaBendahara=rec.nama;d.nipBendahara=rec.nip}
+ save();buildForms();recalc();renderChecklist();renderDashboard();syncQuick();toast('Pejabat terpilih.');
+}
+function qSetNomor(mid){
+ mid=String(mid||'').trim();if(!mid)return;
+ const d=D(),tahun=d.tahunAnggaran||new Date().getFullYear().toString();
+ DOCNUM_KEYS.forEach(k=>{if(k!=='noPermohonanPT')d[k]='440/'+mid+getSuffix(k,tahun)});
+ save();buildForms();syncQuickSummary();
+}
+function qSetTahun(v){
+ const d=D();d.tahunAnggaran=String(v).replace(/\D/g,'');save();
+ const bn=$('qBaseNo');
+ if(bn&&bn.value.trim())qSetNomor(bn.value);else buildForms();
+ syncQuick();
+}
+document.querySelectorAll('[data-qf]').forEach(el=>el.addEventListener('input',()=>{
+ const k=el.dataset.qf;D()[k]=el.value;save();recalc();renderChecklist();renderDashboard();
+}));
+const _renderItemsQ=renderItems;
+renderItems=function(){
+ _renderItemsQ();
+ const qb=$('qItemsBody');if(!qb)return;
+ qb.innerHTML='';
+ (D().items||[]).forEach((it,i)=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td><input value="'+esc(it.nama)+'" oninput="updItem('+i+',\'nama\',this.value)"></td><td><input value="'+esc(it.qty)+'" oninput="updItem('+i+',\'qty\',this.value)"></td><td><input value="'+esc(it.satuan)+'" oninput="updItem('+i+',\'satuan\',this.value)"></td><td><input value="'+esc(it.harga)+'" inputmode="numeric" oninput="updItem('+i+',\'harga\',this.value)"></td><td>'+rp(num(it.qty)*num(it.harga))+'</td><td><input value="'+esc(it.catatan)+'" oninput="updItem('+i+',\'catatan\',this.value)"></td><td><button class="btn sm danger" onclick="delItem('+i+')">X</button></td>';
+  qb.appendChild(tr);
+ });
+};
+const _recalcQ=recalc;
+recalc=function(){_recalcQ();syncQuickSummary()};
 /* ================= IMPOR DPA -> DATABASE ANGGARAN ================= */
 let dpaDraft=null;
 async function readDpaFile(f){
@@ -950,4 +1072,5 @@ buildForms=function(){
 buildForms();
 renderChecklist();
 renderDashboard();
-goPage((location.hash||'#dashboard').replace('#',''));</script></body></html>
+goPage((location.hash||'#dashboard').replace('#',''));
+syncQuick();renderItems();</script></body></html>
