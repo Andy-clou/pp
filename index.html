@@ -785,6 +785,7 @@ function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classLis
 function toggleSidebar(){$('sidebar').classList.toggle('open')}
 function goPage(id){
  if(!PAGES[id])return;
+ $('sidebar').classList.remove('open');
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='page-'+id));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===id));
  $('crumb').textContent=PAGES[id];
