@@ -120,7 +120,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
   <label>DATA MASTER</label>
   <a href="#dbPen" data-page="dbPen" onclick="goPage('dbPen')"><i>&#127970;</i>Data Penyedia</a>
   <a href="#dbPeg" data-page="dbPeg" onclick="goPage('dbPeg')"><i>&#128101;</i>Data Pejabat</a>
-  <a href="#dbAng" data-page="dbAng" onclick="goPage('dbAng')"><i>&#128176;</i>Data Anggaran</a>
   <label>PENGELOLAAN</label>
   <a href="#help" data-page="help" onclick="goPage('help')"><i>&#10067;</i>Bantuan</a>
  </nav>
@@ -168,7 +167,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
    <div class="panel"><div class="panel-head"><h2>1. Pilih dari Database</h2><small>Tiga klik, data langsung masuk</small></div>
     <div class="grid">
      <div><label class="fld">Penyedia / Rekanan</label><select id="qPen" onchange="qApply('penyedia',this.value)"></select></div>
-     <div><label class="fld">Paket Anggaran</label><select id="qAng" onchange="qApply('anggaran',this.value)"></select></div>
      <div style="grid-column:1/-1"><label class="fld">Pejabat Penandatangan</label><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
       <div><label class="fld">PPK</label><select id="qppk" onchange="qApplyPejabat('ppk',this.value)"></select></div>
       <div><label class="fld">PPTK</label><select id="qpptk" onchange="qApplyPejabat('pptk',this.value)"></select></div>
@@ -205,7 +203,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
   <div class="page hidden" id="page-kontrak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Kontrak / SPK</h1><p>Informasi dasar surat perjanjian kerja dan pelaksanaan pekerjaan.</p></div><div class="panel"><div class="grid" id="f-kontrak"></div></div></div>
   <div class="page hidden" id="page-rekanan"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Penyedia &amp; Rekening</h1><p>Pilih penyedia dari database atau isi manual.</p></div><div class="panel"><div class="grid" id="f-rekanan"></div></div><div class="panel"><div class="panel-head"><h2>Impor Data</h2></div><div class="row-actions"><label class="btn sm" style="margin:0">Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label><label class="btn sm" style="margin:0">Impor Word / Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label><button class="btn sm" onclick="goPage('dbPen')">Kelola Data Penyedia</button></div></div></div>
   <div class="page hidden" id="page-pejabat"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pejabat Penandatangan</h1><p>Pilih pejabat dari database; NIP terisi otomatis.</p></div><div class="panel"><div class="grid" id="f-pejabat"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><button class="btn sm" onclick="goPage('dbPeg')">Kelola Data Pejabat</button></div></div></div>
-  <div class="page hidden" id="page-anggaran"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Anggaran</h1><p>Program, kegiatan, DPA, dan nilai kontrak.</p></div><div class="panel"><div class="grid" id="f-anggaran"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><div class="row-actions"><button class="btn sm" onclick="document.getElementById('dpaFile2').click()">Impor DPA</button><input type="file" id="dpaFile2" accept=".pdf,.xlsx,.xls,.docx,.txt" class="hidden" onchange="importDpa(event)"><button class="btn sm" onclick="goPage('dbAng')">Kelola Data Anggaran</button></div></div></div></div>
+  <div class="page hidden" id="page-anggaran"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Anggaran</h1><p>Program, kegiatan, DPA, dan nilai kontrak.</p></div><div class="panel"><div class="grid" id="f-anggaran"></div></div></div>
   <div class="page hidden" id="page-nomor"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Nomor &amp; Tanggal Dokumen</h1><p>Masukkan nomor urut tengah saja; prefix 440/ dan tahun otomatis mengikuti Tahun Anggaran.</p></div><div class="panel"><div id="f-nomor"></div></div></div>
   <div class="page hidden" id="page-items"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Rincian Barang / Pekerjaan</h1><p>Daftar item yang diserahterimakan.</p></div><div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:80px">Qty</th><th style="width:100px">Satuan</th><th style="width:150px">Harga Satuan (Rp)</th><th style="width:140px">Total (Rp)</th><th style="width:130px">Catatan</th><th style="width:44px"></th></tr></thead><tbody id="itemsBody"></tbody></table></div><div class="row-actions" style="margin-top:12px"><button class="btn sm primary" onclick="addItem()">+ Tambah Item</button><span class="note" id="totInfo"></span></div></div></div>
   <div class="page hidden" id="page-pajak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pajak</h1><p>Perhitungan DPP, PPN, dan PPh otomatis.</p></div><div class="panel"><div class="grid" id="f-pajak"></div><div class="note" id="pajakInfo" style="margin-top:10px;line-height:1.9"></div><div id="checklist" style="margin-top:14px"></div></div></div>
@@ -215,9 +213,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
 
   <div class="page hidden" id="page-dbPen"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Penyedia</h1><p>Simpan data rekanan sekali, lalu pilih di form Penyedia.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Penyedia</h2><button class="btn primary" onclick="openDbEditor('penyedia',-1)">+ Tambah Penyedia</button></div><div id="dbBox-penyedia"></div></div></div>
   <div class="page hidden" id="page-dbPeg"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Pejabat Penandatangan</h1><p>Simpan PPK, PPTK, PA, dan Bendahara; pilih di form Pejabat.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Pejabat</h2><button class="btn primary" onclick="openDbEditor('pejabat',-1)">+ Tambah Pejabat</button></div><div id="dbBox-pejabat"></div></div></div>
-  <div class="page hidden" id="page-dbAng"><div class="page-head"><div class="eyebrow">Data Master</div><h1>Data Anggaran</h1><p>Simpan paket anggaran, lalu pilih di form Anggaran.</p></div><div class="panel"><div class="panel-head"><h2>Daftar Anggaran</h2><div class="row-actions"><button class="btn" onclick="document.getElementById('dpaFile').click()">Impor DPA</button><input type="file" id="dpaFile" accept=".pdf,.xlsx,.xls,.docx,.txt" class="hidden" onchange="importDpa(event)"><button class="btn primary" onclick="openDbEditor('anggaran',-1)">+ Tambah Anggaran</button></div></div><div id="dbBox-anggaran"></div></div></div>
 
-  <div class="page hidden" id="page-help"><div class="page-head"><div class="eyebrow">Panduan</div><h1>Bantuan</h1><p>Alur singkat penggunaan aplikasi.</p></div><div class="panel"><ol class="note" style="font-size:13px;line-height:2"><li>Isi <b>Kontrak / SPK</b>, lalu pilih <b>Penyedia</b> dari Data Penyedia.</li><li>Pilih <b>Pejabat</b> dari Data Pejabat dan <b>Anggaran</b> dari Data Anggaran.</li><li>Isi <b>Nomor Dokumen</b> dan <b>Rincian Barang</b>; pajak dihitung otomatis.</li><li>Buka <b>Dokumen &amp; Cetak</b> untuk preview, cetak, atau unduh Word.</li></ol><p class="note">Semua pemrosesan di browser &mdash; data tidak dikirim ke server.</p></div></div>
+  <div class="page hidden" id="page-help"><div class="page-head"><div class="eyebrow">Panduan</div><h1>Bantuan</h1><p>Alur singkat penggunaan aplikasi.</p></div><div class="panel"><ol class="note" style="font-size:13px;line-height:2"><li>Isi <b>Kontrak / SPK</b>, lalu pilih <b>Penyedia</b> dari Data Penyedia.</li><li>Pilih <b>Pejabat</b> dari Data Pejabat, lalu isi <b>Anggaran</b> secara manual.</li><li>Isi <b>Nomor Dokumen</b> dan <b>Rincian Barang</b>; pajak dihitung otomatis.</li><li>Buka <b>Dokumen &amp; Cetak</b> untuk preview, cetak, atau unduh Word.</li></ol><p class="note">Semua pemrosesan di browser &mdash; data tidak dikirim ke server.</p></div></div>
 
  </div>
  <footer>Pengadaan Praktis <span>&middot;</span> Prototipe lokal <span>&middot;</span> Data hanya tersimpan di browser ini</footer>
@@ -779,7 +776,7 @@ function buildAll(){
 }
 buildAll();save();
 </script><script>/* ================= NAVIGASI MODEL RUANG SPJ ================= */
-const PAGES={dashboard:'Dashboard',quick:'Input Cepat',kontrak:'Kontrak / SPK',rekanan:'Penyedia & Rekening',pejabat:'Pejabat Penandatangan',anggaran:'Anggaran',nomor:'Nomor Dokumen',items:'Rincian Barang',pajak:'Pajak',docs:'Dokumen & Cetak',tmpl:'Template DOCX',dbPen:'Data Penyedia',dbPeg:'Data Pejabat',dbAng:'Data Anggaran',help:'Bantuan'};
+const PAGES={dashboard:'Dashboard',quick:'Input Cepat',kontrak:'Kontrak / SPK',rekanan:'Penyedia & Rekening',pejabat:'Pejabat Penandatangan',anggaran:'Anggaran',nomor:'Nomor Dokumen',items:'Rincian Barang',pajak:'Pajak',docs:'Dokumen & Cetak',tmpl:'Template DOCX',dbPen:'Data Penyedia',dbPeg:'Data Pejabat',help:'Bantuan'};
 function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2600)}
 function toggleSidebar(){$('sidebar').classList.toggle('open')}
 function goPage(id){
@@ -801,10 +798,8 @@ function showTab(t){goPage(t==='form'?'kontrak':t)}
 /* ================= DATABASE ================= */
 const DBDEF={
  penyedia:{title:'Data Penyedia',fields:FIELDS.rekanan,key:'namaPenyedia',label:'Penyedia',page:'dbPen'},
- pejabat:{title:'Data Pejabat',fields:[['nama','Nama Lengkap & Gelar'],['nip','NIP'],['jabatan','Jabatan / Keterangan'],['peran','Peran di Dokumen','select-peran']],key:'nama',label:'Pejabat',page:'dbPeg'},
- anggaran:{title:'Data Anggaran',fields:[['program','Program','text',2],['kodeKegiatan','Kode Kegiatan'],['kegiatan','Kegiatan','text',2],...FIELDS.anggaran.slice(2)],key:'program',label:'Anggaran',page:'dbAng'}
-};
-const DBPANEL={dbPen:'penyedia',dbPeg:'pejabat',dbAng:'anggaran'};
+ pejabat:{title:'Data Pejabat',fields:[['nama','Nama Lengkap & Gelar'],['nip','NIP'],['jabatan','Jabatan / Keterangan'],['peran','Peran di Dokumen','select-peran']],key:'nama',label:'Pejabat',page:'dbPeg'}};
+const DBPANEL={dbPen:'penyedia',dbPeg:'pejabat'};
 const PERAN=['PPK','PPTK','PA','Bendahara','Lainnya'];
 function inferPeran(j){j=(j||'').toLowerCase();if(j.indexOf('bendahara')>=0)return'Bendahara';if(j.indexOf('pptk')>=0)return'PPTK';if(j.indexOf('kepala dinas')>=0||j.indexOf(' pa')>=0)return'PA';if(j.indexOf('ppk')>=0)return'PPK';return'Lainnya'}
 function normalizeDb(){
@@ -814,15 +809,13 @@ function normalizeDb(){
   if(!Array.isArray(store.db.penyedia))store.db.penyedia=[];
   if(!store.db.penyedia.length){const r={};FIELDS.rekanan.forEach(f=>r[f[0]]=cur[f[0]]!==undefined?cur[f[0]]:(DEFAULT[f[0]]||''));store.db.penyedia.push(r)}
   if(!Array.isArray(store.db.pejabat)||!store.db.pejabat.length){const src=store.masterPejabat&&store.masterPejabat.length?store.masterPejabat:DEFAULT_PEJABAT;store.db.pejabat=src.map(m=>({nama:m.nama||'',nip:m.nip||'',jabatan:m.jabatan||'',peran:m.peran||inferPeran(m.jabatan)}))}
-  if(!Array.isArray(store.db.anggaran))store.db.anggaran=[];
-  if(!store.db.anggaran.length){const r={};FIELDS.anggaran.forEach(f=>r[f[0]]=cur[f[0]]!==undefined?cur[f[0]]:(DEFAULT[f[0]]||''));store.db.anggaran.push(r)}
   store.dbInit=true;
  }
  if(!Array.isArray(store.db.penyedia))store.db.penyedia=[];
  if(!Array.isArray(store.db.pejabat))store.db.pejabat=[];
- if(!Array.isArray(store.db.anggaran))store.db.anggaran=[];
  store.db.pejabat.forEach(m=>{if(!m.peran)m.peran=inferPeran(m.jabatan)});
- store.masterPejabat=store.db.pejabat;
+ delete store.db.anggaran;
+  store.masterPejabat=store.db.pejabat;
 }
 let dbEdit={type:null,idx:-1};
 function dbPicker(type){
@@ -858,9 +851,8 @@ function renderDbPanel(type){
  const box=$('dbBox-'+type);if(!box)return;
  const def=DBDEF[type],recs=store.db[type]||[];
  let h='';
- if(type==='anggaran'&&dpaDraft&&dbEdit.idx<0)h+='<p class="note" style="margin-bottom:10px">Hasil impor DPA. Periksa dan koreksi isian berikut, lalu klik Simpan untuk memasukkan ke Database Anggaran.</p>';
  if(dbEdit.type===type){
-  const rec=dbEdit.idx>=0?(recs[dbEdit.idx]||{}):(type==='anggaran'&&dpaDraft?dpaDraft:{});
+  const rec=dbEdit.idx>=0?(recs[dbEdit.idx]||{}):{};
   h+='<div class="dbEditor" id="dbEditor"><b>'+(dbEdit.idx>=0?'Ubah ':'Tambah ')+def.label+'</b><div class="grid" style="margin-top:10px">';
   def.fields.forEach(f=>{
    const v=rec[f[0]]||'';
@@ -874,7 +866,7 @@ function renderDbPanel(type){
  box.innerHTML=h;
 }
 function openDbEditor(type,idx){dbEdit={type,idx:+idx};renderDbPanel(type)}
-function closeDbEditor(type){dbEdit={type:null,idx:-1};dpaDraft=null;renderDbPanel(type)}
+function closeDbEditor(type){dbEdit={type:null,idx:-1};renderDbPanel(type)}
 function saveDb(type){
  const rec={};
  document.querySelectorAll('#dbEditor [data-db-f]').forEach(el=>rec[el.dataset.dbF]=el.value.trim());
@@ -883,7 +875,7 @@ function saveDb(type){
  const recs=store.db[type];
  if(dbEdit.idx>=0&&dbEdit.idx<recs.length)recs[dbEdit.idx]=rec;else recs.push(rec);
  store.masterPejabat=store.db.pejabat;
- dbEdit={type:null,idx:-1};dpaDraft=null;save();renderDbPanel(type);buildForms();
+ dbEdit={type:null,idx:-1};save();renderDbPanel(type);buildForms();
  toast('Data tersimpan.');
 }
 function delDb(type,i){
@@ -925,9 +917,7 @@ function syncQuick(){
  const d=D();
  document.querySelectorAll('[data-qf]').forEach(el=>{if(document.activeElement!==el)el.value=d[el.dataset.qf]||''});
  let pi=d._dbpenyedia;if(pi===undefined||pi==='')pi=(store.db.penyedia||[]).findIndex(r=>r[DBDEF.penyedia.key]===d.namaPenyedia);
- let ai=d._dbanggaran;if(ai===undefined||ai==='')ai=(store.db.anggaran||[]).findIndex(r=>r[DBDEF.anggaran.key]===d.program);
  if($('qPen')&&document.activeElement!==$('qPen'))$('qPen').innerHTML=qOptions('penyedia',pi);
- if($('qAng')&&document.activeElement!==$('qAng'))$('qAng').innerHTML=qOptions('anggaran',ai);
  ['ppk','pptk','pa','bendahara'].forEach(r=>{
   const el=$('q'+r);if(!el||document.activeElement===el)return;
   const nm={ppk:'namaPpk',pptk:'namaPptk',pa:'namaPa',bendahara:'namaBendahara'}[r];
@@ -988,135 +978,6 @@ renderItems=function(){
 };
 const _recalcQ=recalc;
 recalc=function(){_recalcQ();syncQuickSummary()};
-/* ================= IMPOR DPA -> DATABASE ANGGARAN ================= */
-let dpaDraft=null;
-/* Cara impor PDF disamakan dengan RuangSPJ (readPdfRka): lazy-load pdf.js, pdfTextLines, OCR bila hasil pindai */
-function pdfTextLines(content){let map=new Map();(content.items||[]).forEach(it=>{let s=String(it.str||'').trim();if(!s)return;let y=Math.round(it.transform[5]/3)*3;if(!map.has(y))map.set(y,[]);map.get(y).push({x:it.transform[4],s})});return [...map.entries()].sort((a,b)=>b[0]-a[0]).map(([,arr])=>arr.sort((a,b)=>a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean)}
-function loadScriptOnce(src,globalName){return new Promise((resolve,reject)=>{if(window[globalName])return resolve();let s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
-async function readPdfLikeRuangSpj(file){
- if(!window.pdfjsLib){
-  await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- }
- let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,text='';
- for(let n=1;n<=pdf.numPages;n++){
-  await new Promise(r=>setTimeout(r,0));
-  let p=await pdf.getPage(n),c=await p.getTextContent();
-  text+=pdfTextLines(c).join('\n')+'\n';
- }
- if(text.replace(/\s/g,'').length<40){
-  if(!window.Tesseract)await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract');
-  let worker=await Tesseract.createWorker('ind+eng');
-  for(let n=1;n<=pdf.numPages;n++){
-   await new Promise(r=>setTimeout(r,0));
-   let p=await pdf.getPage(n),v=p.getViewport({scale:1.6}),canvas=document.createElement('canvas');
-   canvas.width=v.width;canvas.height=v.height;
-   await p.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;
-   text+=(await worker.recognize(canvas)).data.text+'\n';
-  }
-  await worker.terminate();
- }
- return text;
-}
-async function readDpaFile(f){
- const name=f.name.toLowerCase();
- if(name.endsWith('.xlsx')||name.endsWith('.xls')){
-  const wb=XLSX.read(await f.arrayBuffer());
-  return wb.SheetNames.map(s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,defval:''}).map(r=>r.map(c=>String(c).trim()).filter(Boolean).join(' ')).filter(Boolean).join('\n')).join('\n');
- }
- if(name.endsWith('.pdf'))return readPdfLikeRuangSpj(f);
- if(name.endsWith('.docx')){const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value}
- return await f.text();
-}
-function parseDpaText(text,fname){
- const lines=text.replace(/\r/g,'').replace(/[ \t]+/g,' ').split('\n').map(s=>s.trim()).filter(Boolean);
- const flat=lines.join(' ');
- const out={program:'',kodeKegiatan:'',kegiatan:'',subKegiatan:'',subKegiatanUraian:'',kodeRekening:'',sumberDana:'',noDpa:'',tahunAnggaran:'',nilaiKontrak:'',caraBayar:''};
- const stripLabel=(s,L)=>String(s||'').trim().replace(new RegExp('^'+L+'\\s*[:.\\-]?\\s*','i'),'').trim();
- const splitCode=s=>{const m=String(s||'').trim().match(/^(\d+(?:\.\d+){1,7})\s+(.+)$/);return m?{code:m[1],name:m[2].trim()}:{code:'',name:String(s||'').trim()}};
- const valueFor=(labels)=>{
-  for(let i=0;i<lines.length;i++)for(const L of labels){
-   if(L.toLowerCase()==='kegiatan'&&/sub\s*kegiatan/i.test(lines[i]))continue;
-   if(new RegExp('\\b'+L+'\\b','i').test(lines[i])){
-    let v=lines[i].replace(new RegExp('.*?\\b'+L+'\\b\\s*[:.\\-]?\\s*','i'),'').trim();
-    const nx=lines[i+1]||'';
-    if((!v||/^\d+(?:\.\d+){1,7}$/.test(v))&&nx&&!/^(program|kegiatan|sub\s*kegiatan|kode\s*rekening|sumber\s*dana|jumlah|pagu|total)\b/i.test(nx))v=(v+' '+nx).trim();
-    return v;
-   }
-  }
-  return'';
- };
- const pr=splitCode(stripLabel(valueFor(['Program']),'Program'));
- out.program=pr.name?('PROGRAM '+stripLabel(pr.name,'Program')).trim():'';
- const kg=splitCode(stripLabel(valueFor(['Kegiatan']),'Kegiatan'));
- out.kodeKegiatan=kg.code;
- out.kegiatan=stripLabel(kg.name,'Kegiatan');
- const sk=splitCode(stripLabel(valueFor(['Sub Kegiatan']),'Sub Kegiatan'));
- out.subKegiatan=sk.code||(flat.match(/sub\s*kegiatan\s*[:.\-]?\s*(\d+(?:\.\d+){1,7})/i)||['',''])[1];
- out.subKegiatanUraian=stripLabel(sk.name.replace(/^\d+(?:\.\d+){1,7}\s*/,''),'Sub Kegiatan').slice(0,180);
- /* pola kode DPA tanpa label berulang: 1.02 Program | 1.02.02 Kegiatan | 1.02.02.2.02.0017 Sub Kegiatan | 5.xxx Rekening */
- const codeInfo=s=>{const m=String(s||'').match(/^(\d+(?:\.\d+){1,7})\s+(.+)$/);if(!m)return null;const parts=m[1].split('.');return{code:m[1],parts:parts.length,last:parts[parts.length-1],name:m[2].trim()}};
- out._progFound=!!out.program;
- lines.filter(l=>!/tanggal|jumlah|pagu|total|sumber\s*dana|apbd/i.test(l)).forEach(l=>{
-  const c=codeInfo(l);if(!c)return;
-  if(/^5\./.test(c.code)){if(!out.kodeRekening)out.kodeRekening=c.code}
-  else if(c.parts>=5||/^\d{4,}$/.test(c.last)){if(!out.subKegiatan||out.subKegiatan===c.code){out.subKegiatan=c.code;if(!out.subKegiatanUraian)out.subKegiatanUraian=stripLabel(c.name,'Sub Kegiatan')}}
-  else if(c.parts>=3){if(!out.kodeKegiatan){out.kodeKegiatan=c.code;out.kegiatan=c.name}}
-  else if(!out._progFound){out.program=('PROGRAM '+stripLabel(c.name,'Program')).trim();out._progFound=true}
- });
- delete out._progFound;
- /* PROGRAM: ambil baris penuh dari PDF yang memuat tulisan PROGRAM (persis seperti di DPA) */
- const progIdx=lines.findIndex(l=>/\bPROGRAM\b/i.test(l));
- if(progIdx>=0){
-  let progLine=lines[progIdx].trim();
-  for(let j=progIdx+1;j<Math.min(lines.length,progIdx+3);j++){
-   const nx=lines[j].trim();
-   if(/^(1\.02\.02|KEGIATAN|SUB\s*KEGIATAN|Kode|Jumlah|Pagu|Total|Sumber|DPPA|RKA|Tanggal)/i.test(nx))break;
-   if(/^[A-Z][A-Z\s\-\/]{2,}$/.test(nx)&&nx.length>2){progLine+=' '+nx;continue}
-   break;
-  }
-  progLine=progLine.replace(/^\d+(?:\.\d+){1,7}\s+/,'').trim();
-  const pm=progLine.match(/PROGRAM\b.*$/i);
-  if(pm)out.program=pm[0].trim().replace(/\s+/g,' ');
- }
- /* ambil uraian sub kegiatan langsung dari teks PDF bila belum terisi */
- if(!out.subKegiatanUraian){
-  const m=flat.match(/sub\s*kegiatan\s*[:.\-]?\s*\d+(?:\.\d+){1,7}\s+([A-Za-z][^0-9]{2,150}?)(?=\s+(?:\d+(?:\.\d+){1,7}\s+|$)|$)/i);
-  if(m)out.subKegiatanUraian=m[1].trim();
- }
- if(!out.subKegiatanUraian&&out.subKegiatan){
-  const ci=lines.findIndex(l=>l.indexOf(out.subKegiatan)>=0);
-  if(ci>=0){const nx=(lines[ci+1]||'').replace(new RegExp('^'+out.subKegiatan.replace(/\./g,'\\.')+'\\s*'),'').trim();if(nx&&!/^(tanggal|jumlah|pagu|total|sumber|kode\s*rekening)/i.test(nx)&&nx.length>2)out.subKegiatanUraian=stripLabel(nx,'Sub Kegiatan')}
- }
- const rekLine=lines.find(l=>/kode\s*rekening|kode\s*akun/i.test(l))||'';
- if(rekLine)out.kodeRekening=(rekLine.match(/\b\d+(?:\.\d+){3,7}\b/)||[''])[0]||rekLine.replace(/^.*?kode\s*(?:rekening|akun)\s*[:.\-]?\s*/i,'').trim();
- const fund=flat.match(/\b(APBD-?P?|BOK|DAK|DMO|PAD)\b/i);
- if(fund)out.sumberDana=fund[1].toUpperCase();
- const dpaNo=flat.match(/\d+(?:\.\d+){2,}\s+tanggal\s+\d{1,2}\s+\w+\s+\d{4}/i)||flat.match(/(?:DPA|DPPA)\s*(?:Nomor|No\.?)?\s*[:.]?\s*([\d.\/-]{5,})/i);
- if(dpaNo)out.noDpa=dpaNo[0].trim().slice(0,120);
- const yr=flat.match(/20\d{2}/g);
- if(yr)out.tahunAnggaran=yr[yr.length-1];
- const amountLine=lines.find(l=>/(jumlah|pagu|total)\s*(anggaran|biaya)?/i.test(l)&&/\d{4,}/.test(l))||'';
- let amt=(amountLine.match(/(?:jumlah|pagu|total)[^0-9]{0,40}([\d.]+)/i)||['',''])[1];
- if(!amt){const all=(flat.match(/\d{1,3}(?:\.\d{3})+/g)||[]).map(s=>Number(s.replace(/\./g,'')));if(all.length)amt=String(Math.max.apply(null,all))}
- out.nilaiKontrak=amt?String(Number(amt.replace(/\./g,''))||''):'';
- out.caraBayar=stripLabel(valueFor(['Cara Pembayaran','Cara Bayar']),'Cara Pembayaran');
- if(!out.program)out.program=fname.replace(/\.[^.]+$/,'').slice(0,120);
- if(!out.subKegiatanUraian)out.subKegiatanUraian=fname.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').trim().slice(0,180);
- return out;
-}
-async function importDpa(e){
- const f=e.target.files[0];if(!f)return;
- try{
-  toast('Membaca PDF... halaman hasil pindai akan di-OCR seperti RuangSPJ.');
-  const text=await readDpaFile(f);
-  dpaDraft=parseDpaText(text,f.name);dbEdit={type:'anggaran',idx:-1};
-  goPage('dbAng');renderDbPanel('anggaran');
-  toast('DPA terbaca. Periksa hasilnya lalu klik Simpan.');
- }catch(err){alert('Gagal membaca DPA: '+err.message)}
- e.target.value='';
-}
-
 /* ================= INIT ================= */
 const _saveBase=save;
 save=function(){_saveBase();if($('saveInfo'))$('saveInfo').textContent='Tersimpan otomatis - '+new Date().toLocaleTimeString('id-ID')};
@@ -1125,7 +986,6 @@ const _buildForms=buildForms;
 buildForms=function(){
  _buildForms();
  if($('f-rekanan'))$('f-rekanan').insertAdjacentHTML('afterbegin',dbPicker('penyedia'));
- if($('f-anggaran'))$('f-anggaran').insertAdjacentHTML('afterbegin',dbPicker('anggaran'));
 };
 buildForms();
 renderChecklist();

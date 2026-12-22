@@ -22,8 +22,7 @@ Aplikasi web satu file (`index.html`) untuk mempercepat pengisian **BAST** dan b
 - **Terbilang rupiah & tanggal bahasa Indonesia** otomatis.
 - **Output ganda**: Cetak/PDF (tampilan persis format dinas) dan Word `.doc`.
 - **Template resmi DOCX**: unggah `.docx` kantor dengan placeholder `{namaPenyedia}`, `{#items}...{/items}` → hasil `.docx` dengan format asli utuh.
-- **3 database master**: Penyedia, Pejabat Penandatangan, dan Anggaran — tinggal pilih di form, isian otomatis terisi.
-- **Impor DPA/DPPA** (`.pdf`, `.xlsx`, `.docx`, `.txt`) langsung ke Database Anggaran: program, kegiatan, sub kegiatan, kode rekening, sumber dana, nomor DPA, tahun, dan pagu terbaca otomatis lalu bisa dikoreksi sebelum disimpan.
+- **2 database master**: Penyedia dan Pejabat Penandatangan — tinggal pilih di form, isian otomatis terisi. (Data program/kegiatan/DPA diisi manual di form Anggaran.)
 - **Impor Excel** (`Ringkasan Kontrak.xlsx`) dan **Impor Word/Teks**.
 - **Banyak proyek** (1 proyek = 1 kontrak), simpan otomatis di browser, ekspor/impor JSON sebagai cadangan.
 - Checklist kelengkapan data sebelum cetak.
@@ -42,8 +41,8 @@ lalu buka http://localhost:8765/
 
 ### Alur singkat
 
-0. Menu **KERJA → Input Cepat** adalah jalur utama: pilih Penyedia/Paket Anggaran/Pejabat dari database, isi 5 field pokok, ketik satu nomor urut — sisanya otomatis. Form rinci tetap ada di **FORM LENGKAP (OPSIONAL)**.
-1. Menu **Data Master → Data Anggaran** → klik **Impor DPA**, pilih file DPA/DPPA, periksa hasilnya, lalu **Simpan**.
+0. Menu **KERJA → Input Cepat** adalah jalur utama: pilih Penyedia/Pejabat dari database, isi 5 field pokok, ketik satu nomor urut — sisanya otomatis. Form rinci tetap ada di **FORM LENGKAP (OPSIONAL)**.
+1. Isi program/kegiatan/DPA secara manual di menu **Anggaran** bila perlu.
 2. Lakukan pula untuk **Data Penyedia** dan **Data Pejabat** agar tinggal dipilih di form.
 3. Menu **KERJA** → isi Kontrak/SPK, pilih Penyedia & Pejabat, isi Nomor Dokumen dan Rincian Barang.
 4. Menu **DOKUMEN → Dokumen & Cetak** → pilih berkas → **Cetak/PDF** atau **Word**.
