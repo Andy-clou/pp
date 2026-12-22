@@ -1193,10 +1193,23 @@ function moneyValue(s){let t=String(s||'').replace(/[^\d.,]/g,'');if(/[.,]\d{2}$
 function loadScriptOnce(src,globalName){return new Promise((resolve,reject)=>{if(window[globalName])return resolve();let s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
 function rspjProgram(text){
  const lines=String(text||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
- const i=lines.findIndex(l=>/\bPROGRAM\b/i.test(l));
+ let i=-1;
+ for(let k=0;k<lines.length;k++){
+  const l=lines[k];if(!/\bPROGRAM\b/i.test(l))continue;
+  if(/menurut\s+program/i.test(l))continue;
+  let coded=false;
+  for(const mm of l.matchAll(/\bPROGRAM\b/gi)){
+   const after=l.slice(mm.index).replace(/^PROGRAM\s*:?\s*/i,'');
+   if(!/^[A-Z][A-Za-z]/.test(after))continue;
+   const before=l.slice(0,mm.index);
+   if(/\d+(?:\.\d+)+/.test(before)){coded=true;break}
+   if(i<0)i=k;
+  }
+  if(coded){i=k;break}
+ }
  if(i<0)return'';
  let s=lines[i].replace(/^\d+(?:\.\d+){1,7}\s+/,'').trim();
- const m=s.match(/PROGRAM\b.*$/i);s=m?m[0].trim():s;
+ const m=s.match(/PROGRAM\s+[A-Z][A-Za-z].*$/)||s.match(/PROGRAM\b.*$/i);s=m?m[0].trim():s;
  for(let j=i+1;j<Math.min(lines.length,i+3);j++){const nx=lines[j].trim();if(/^[A-Z][A-Z\s\-\/]{2,}$/.test(nx)){s+=' '+nx;continue}break}
  return s.replace(/\s+/g,' ').trim();
 }
