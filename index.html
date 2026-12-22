@@ -802,7 +802,7 @@ function showTab(t){goPage(t==='form'?'kontrak':t)}
 const DBDEF={
  penyedia:{title:'Data Penyedia',fields:FIELDS.rekanan,key:'namaPenyedia',label:'Penyedia',page:'dbPen'},
  pejabat:{title:'Data Pejabat',fields:[['nama','Nama Lengkap & Gelar'],['nip','NIP'],['jabatan','Jabatan / Keterangan'],['peran','Peran di Dokumen','select-peran']],key:'nama',label:'Pejabat',page:'dbPeg'},
- anggaran:{title:'Data Anggaran',fields:[FIELDS.anggaran[0],['kodeKegiatan','Kode Kegiatan'],...FIELDS.anggaran.slice(1),['uraianRekening','Uraian Rekening']],key:'kodeRekening',label:'Anggaran',page:'dbAng'}};
+ anggaran:{title:'Data Anggaran',fields:[FIELDS.anggaran[0],FIELDS.anggaran[1],['kodeKegiatan','Kode Kegiatan'],...FIELDS.anggaran.slice(2),['uraianRekening','Uraian Rekening']],key:'kodeRekening',label:'Anggaran',page:'dbAng'}};
 const DBPANEL={dbPen:'penyedia',dbPeg:'pejabat',dbAng:'anggaran'};
 const PERAN=['PPK','PPTK','PA','Bendahara','Lainnya'];
 function inferPeran(j){j=(j||'').toLowerCase();if(j.indexOf('bendahara')>=0)return'Bendahara';if(j.indexOf('pptk')>=0)return'PPTK';if(j.indexOf('kepala dinas')>=0||j.indexOf(' pa')>=0)return'PA';if(j.indexOf('ppk')>=0)return'PPK';return'Lainnya'}
@@ -1243,13 +1243,13 @@ function rspjRender(fname){
  h+='<details style="margin:10px 0"><summary class="note" style="cursor:pointer">Lihat / perbaiki teks hasil ekstraksi</summary><textarea id="ocrText" rows="10">'+esc(text.slice(0,120000))+'</textarea><div class="row-actions" style="margin-top:8px"><button class="btn sm" onclick="rspjStage()">Baca ulang teks</button></div></details>';
  if(!pendingImport.length)h+='<p class="note">Tidak ada baris anggaran terdeteksi. Periksa teks ekstraksi lalu klik Baca ulang teks.</p>';
  else{
-  h+='<p class="note" style="margin-bottom:8px">Rincian kegiatan terdeteksi: <b>'+Object.values(pendingItems||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0)+' item</b> — ikut masuk ke Rincian Barang saat baris di-Pakai.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode rekening</th><th>Uraian</th><th>Sub Kegiatan</th><th>Kode Sub</th><th>Kegiatan</th><th>Sumber dana</th><th>Pagu (Rp)</th><th>TA</th><th>Rincian</th><th></th></tr></thead><tbody>';
+  h+='<p class="note" style="margin-bottom:8px">Rincian kegiatan terdeteksi: <b>'+Object.values(pendingItems||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0)+' item</b> — ikut masuk ke Rincian Barang saat baris di-Pakai.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Program</th><th>Kegiatan</th><th>Kode rekening</th><th>Uraian</th><th>Sub Kegiatan</th><th>Kode Sub</th><th>Sumber dana</th><th>Pagu (Rp)</th><th>TA</th><th>Rincian</th><th></th></tr></thead><tbody>';
   pendingImport.forEach((x,i)=>{
     const its=(pendingItems[x.account+'|'+x.activity]||pendingItems[x.account+'|']||[]).length;
-   h+='<tr><td><input value="'+esc(x.account||'')+'" oninput="pendingImport['+i+'].account=this.value"></td>'
+   h+='<tr><td>'+esc(rspjProgram(text))+'</td><td>'+esc(rspjKegiatan(text).name)+'</td><td><input value="'+esc(x.account||'')+'" oninput="pendingImport['+i+'].account=this.value"></td>'
     +'<td>'+esc(x.name||'')+'</td>'
     +'<td>'+esc(x.activity||'')+'</td>'
-    +'<td>'+esc(x.activityCode||'')+'</td><td>'+esc(rspjKegiatan(text).name)+'</td>'
+    +'<td>'+esc(x.activityCode||'')+'</td>'
     +'<td><select onchange="pendingImport['+i+'].fund=this.value">'+['APBD','BOK'].map(f=>'<option '+(x.fund===f?'selected':'')+'>'+f+'</option>').join('')+'</select></td>'
     +'<td><input type="number" value="'+(Number(x.budget)||0)+'" oninput="pendingImport['+i+'].budget=Number(this.value)||0"></td>'
     +'<td>'+esc(x.year||'')+'</td><td>'+its+' item</td>'
