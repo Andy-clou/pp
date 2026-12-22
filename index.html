@@ -1046,11 +1046,20 @@ function parseDpaText(text,fname){
  lines.filter(l=>!/tanggal|jumlah|pagu|total|sumber\s*dana|apbd/i.test(l)).forEach(l=>{
   const c=codeInfo(l);if(!c)return;
   if(/^5\./.test(c.code)){if(!out.kodeRekening)out.kodeRekening=c.code}
-  else if(c.parts>=5||/^\d{4,}$/.test(c.last)){if(!out.subKegiatan){out.subKegiatan=c.code;out.subKegiatanUraian=c.name}}
+  else if(c.parts>=5||/^\d{4,}$/.test(c.last)){if(!out.subKegiatan||out.subKegiatan===c.code){out.subKegiatan=c.code;if(!out.subKegiatanUraian)out.subKegiatanUraian=stripLabel(c.name,'Sub Kegiatan')}}
   else if(c.parts>=3){if(!out.kodeKegiatan){out.kodeKegiatan=c.code;out.kegiatan=c.name}}
   else if(!out._progFound){out.program=('PROGRAM '+stripLabel(c.name,'Program')).trim();out._progFound=true}
  });
  delete out._progFound;
+ /* ambil uraian sub kegiatan langsung dari teks PDF bila belum terisi */
+ if(!out.subKegiatanUraian){
+  const m=flat.match(/sub\s*kegiatan\s*[:.\-]?\s*\d+(?:\.\d+){1,7}\s+([A-Za-z][^0-9]{2,150}?)(?=\s+(?:\d+(?:\.\d+){1,7}\s+|$)|$)/i);
+  if(m)out.subKegiatanUraian=m[1].trim();
+ }
+ if(!out.subKegiatanUraian&&out.subKegiatan){
+  const ci=lines.findIndex(l=>l.indexOf(out.subKegiatan)>=0);
+  if(ci>=0){const nx=(lines[ci+1]||'').replace(new RegExp('^'+out.subKegiatan.replace(/\./g,'\\.')+'\\s*'),'').trim();if(nx&&!/^(tanggal|jumlah|pagu|total|sumber|kode\s*rekening)/i.test(nx)&&nx.length>2)out.subKegiatanUraian=stripLabel(nx,'Sub Kegiatan')}
+ }
  const rekLine=lines.find(l=>/kode\s*rekening|kode\s*akun/i.test(l))||'';
  if(rekLine)out.kodeRekening=(rekLine.match(/\b\d+(?:\.\d+){3,7}\b/)||[''])[0]||rekLine.replace(/^.*?kode\s*(?:rekening|akun)\s*[:.\-]?\s*/i,'').trim();
  const fund=flat.match(/\b(APBD-?P?|BOK|DAK|DMO|PAD)\b/i);
