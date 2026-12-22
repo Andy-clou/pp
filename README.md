@@ -22,8 +22,8 @@ Aplikasi web satu file (`index.html`) untuk mempercepat pengisian **BAST** dan b
 - **Terbilang rupiah & tanggal bahasa Indonesia** otomatis.
 - **Output ganda**: Cetak/PDF (tampilan persis format dinas) dan Word `.doc`.
 - **Template resmi DOCX**: unggah `.docx` kantor dengan placeholder `{namaPenyedia}`, `{#items}...{/items}` → hasil `.docx` dengan format asli utuh.
-- **2 database master**: Penyedia dan Pejabat Penandatangan — tinggal pilih di form, isian otomatis terisi.
-- **Impor DPA (PDF)**: kode pembaca dari RuangSPJ (`readPdfRka`/`parseRkaRows`, lazy-load pdf.js + `pdfTextLines` + OCR Tesseract untuk hasil pindai) dipasang di halaman Anggaran — baris rekening terdeteksi otomatis, klik **Pakai** untuk mengisi form Anggaran (kode rekening, sub kegiatan, sumber dana, tahun, pagu, program).
+- **3 database master**: Penyedia, Pejabat Penandatangan, dan Anggaran — tinggal pilih di form, isian otomatis terisi.
+- **Impor DPA (PDF)**: kode pembaca dari RuangSPJ (`readPdfRka`/`parseRkaRows`/`parseRkaItems`, lazy-load pdf.js + `pdfTextLines` + OCR Tesseract untuk hasil pindai) di halaman Anggaran — hasil impor bisa disimpan ke **Database Anggaran** (tombol *Simpan semua*, atau otomatis saat baris di-*Pakai*; baris duplikat diperbarui, tidak digandakan), dan rincian kegiatannya ikut masuk ke Rincian Barang.
 - **Impor Excel** (`Ringkasan Kontrak.xlsx`) dan **Impor Word/Teks**.
 - **Banyak proyek** (1 proyek = 1 kontrak), simpan otomatis di browser, ekspor/impor JSON sebagai cadangan.
 - Checklist kelengkapan data sebelum cetak.
