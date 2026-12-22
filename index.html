@@ -8,7 +8,6 @@
 <script src="https://unpkg.com/pizzip@3.1.7/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.44.2/build/docxtemplater.js"></script>
 <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>:root{--ink:#182b3c;--muted:#54687a;--line:#e8edf1;--paper:#fff;--bg:#f6f8fa;--teal:#087f78;--teal2:#e9f5f3;--nav:#173447}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px 'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -991,26 +990,41 @@ const _recalcQ=recalc;
 recalc=function(){_recalcQ();syncQuickSummary()};
 /* ================= IMPOR DPA -> DATABASE ANGGARAN ================= */
 let dpaDraft=null;
+/* Cara impor PDF disamakan dengan RuangSPJ (readPdfRka): lazy-load pdf.js, pdfTextLines, OCR bila hasil pindai */
+function pdfTextLines(content){let map=new Map();(content.items||[]).forEach(it=>{let s=String(it.str||'').trim();if(!s)return;let y=Math.round(it.transform[5]/3)*3;if(!map.has(y))map.set(y,[]);map.get(y).push({x:it.transform[4],s})});return [...map.entries()].sort((a,b)=>b[0]-a[0]).map(([,arr])=>arr.sort((a,b)=>a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean)}
+function loadScriptOnce(src,globalName){return new Promise((resolve,reject)=>{if(window[globalName])return resolve();let s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
+async function readPdfLikeRuangSpj(file){
+ if(!window.pdfjsLib){
+  await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ }
+ let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,text='';
+ for(let n=1;n<=pdf.numPages;n++){
+  await new Promise(r=>setTimeout(r,0));
+  let p=await pdf.getPage(n),c=await p.getTextContent();
+  text+=pdfTextLines(c).join('\n')+'\n';
+ }
+ if(text.replace(/\s/g,'').length<40){
+  if(!window.Tesseract)await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract');
+  let worker=await Tesseract.createWorker('ind+eng');
+  for(let n=1;n<=pdf.numPages;n++){
+   await new Promise(r=>setTimeout(r,0));
+   let p=await pdf.getPage(n),v=p.getViewport({scale:1.6}),canvas=document.createElement('canvas');
+   canvas.width=v.width;canvas.height=v.height;
+   await p.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;
+   text+=(await worker.recognize(canvas)).data.text+'\n';
+  }
+  await worker.terminate();
+ }
+ return text;
+}
 async function readDpaFile(f){
  const name=f.name.toLowerCase();
  if(name.endsWith('.xlsx')||name.endsWith('.xls')){
   const wb=XLSX.read(await f.arrayBuffer());
   return wb.SheetNames.map(s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,defval:''}).map(r=>r.map(c=>String(c).trim()).filter(Boolean).join(' ')).filter(Boolean).join('\n')).join('\n');
  }
- if(name.endsWith('.pdf')){
-  if(!window.pdfjsLib)throw new Error('Pustaka PDF belum termuat. Periksa koneksi internet.');
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
-  let out='';
-  for(let i=1;i<=pdf.numPages;i++){
-   const c=await (await pdf.getPage(i)).getTextContent();
-   let lines=[],cur=[],lastY=null;
-   c.items.forEach(it=>{const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){lines.push(cur.join(' '));cur=[]}cur.push(String(it.str||''));lastY=y});
-   if(cur.length)lines.push(cur.join(' '));
-   out+=lines.join('\n')+'\n';
-  }
-  return out;
- }
+ if(name.endsWith('.pdf'))return readPdfLikeRuangSpj(f);
  if(name.endsWith('.docx')){const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value}
  return await f.text();
 }
@@ -1080,6 +1094,7 @@ function parseDpaText(text,fname){
 async function importDpa(e){
  const f=e.target.files[0];if(!f)return;
  try{
+  toast('Membaca PDF... halaman hasil pindai akan di-OCR seperti RuangSPJ.');
   const text=await readDpaFile(f);
   dpaDraft=parseDpaText(text,f.name);dbEdit={type:'anggaran',idx:-1};
   goPage('dbAng');renderDbPanel('anggaran');
