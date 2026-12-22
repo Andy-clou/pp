@@ -802,7 +802,7 @@ function showTab(t){goPage(t==='form'?'kontrak':t)}
 const DBDEF={
  penyedia:{title:'Data Penyedia',fields:FIELDS.rekanan,key:'namaPenyedia',label:'Penyedia',page:'dbPen'},
  pejabat:{title:'Data Pejabat',fields:[['nama','Nama Lengkap & Gelar'],['nip','NIP'],['jabatan','Jabatan / Keterangan'],['peran','Peran di Dokumen','select-peran']],key:'nama',label:'Pejabat',page:'dbPeg'},
- anggaran:{title:'Data Anggaran',fields:FIELDS.anggaran,key:'program',label:'Anggaran',page:'dbAng'}
+ anggaran:{title:'Data Anggaran',fields:[['program','Program','text',2],['kodeKegiatan','Kode Kegiatan'],['kegiatan','Kegiatan','text',2],...FIELDS.anggaran.slice(2)],key:'program',label:'Anggaran',page:'dbAng'}
 };
 const DBPANEL={dbPen:'penyedia',dbPeg:'pejabat',dbAng:'anggaran'};
 const PERAN=['PPK','PPTK','PA','Bendahara','Lainnya'];
@@ -1016,25 +1016,42 @@ async function readDpaFile(f){
 function parseDpaText(text,fname){
  const lines=text.replace(/\r/g,'').replace(/[ \t]+/g,' ').split('\n').map(s=>s.trim()).filter(Boolean);
  const flat=lines.join(' ');
- const out={program:'',kegiatan:'',subKegiatan:'',subKegiatanUraian:'',kodeRekening:'',sumberDana:'',noDpa:'',tahunAnggaran:'',nilaiKontrak:'',caraBayar:''};
- const lab=(labels)=>{
+ const out={program:'',kodeKegiatan:'',kegiatan:'',subKegiatan:'',subKegiatanUraian:'',kodeRekening:'',sumberDana:'',noDpa:'',tahunAnggaran:'',nilaiKontrak:'',caraBayar:''};
+ const stripLabel=(s,L)=>String(s||'').trim().replace(new RegExp('^'+L+'\\s*[:.\\-]?\\s*','i'),'').trim();
+ const splitCode=s=>{const m=String(s||'').trim().match(/^(\d+(?:\.\d+){1,7})\s+(.+)$/);return m?{code:m[1],name:m[2].trim()}:{code:'',name:String(s||'').trim()}};
+ const valueFor=(labels)=>{
   for(let i=0;i<lines.length;i++)for(const L of labels){
-   const m=lines[i].match(new RegExp('^'+L+'\\s*[:\\-]?\\s*(.*)$','i'));
-   if(m){const v=m[1].trim();const val=v||(i+1<lines.length?lines[i+1].trim():'');const keep=L.toLowerCase()==='program'||L.toLowerCase()==='kegiatan';return keep&&v.toLowerCase().indexOf(L.toLowerCase())!==0?(L+' '+val):val}
+   if(L.toLowerCase()==='kegiatan'&&/sub\s*kegiatan/i.test(lines[i]))continue;
+   if(new RegExp('\\b'+L+'\\b','i').test(lines[i])){
+    let v=lines[i].replace(new RegExp('.*?\\b'+L+'\\b\\s*[:.\\-]?\\s*','i'),'').trim();
+    const nx=lines[i+1]||'';
+    if((!v||/^\d+(?:\.\d+){1,7}$/.test(v))&&nx&&!/^(program|kegiatan|sub\s*kegiatan|kode\s*rekening|sumber\s*dana|jumlah|pagu|total)\b/i.test(nx))v=(v+' '+nx).trim();
+    return v;
+   }
   }
   return'';
  };
- out.program=lab(['Program']);
- out.kegiatan=lab(['Kegiatan']);
- out.caraBayar=lab(['Cara Pembayaran','Cara Bayar']);
- const subLine=lines.find(l=>/sub\s*kegiatan/i.test(l))||'';
- out.subKegiatan=(subLine.match(/\b\d+(?:\.\d+){3,6}\b/)||[''])[0];
- if(!out.subKegiatan){const m=flat.match(/sub\s*kegiatan\s*[:.\-]?\s*(\d+(?:\.\d+){3,6})/i);if(m)out.subKegiatan=m[1]}
- let subDesc=subLine.replace(/\b\d+(?:\.\d+){3,6}\b/,'').replace(/^.*?sub\s*kegiatan\s*[:.\-]?\s*/i,'').trim();
- if(!subDesc){const i=lines.indexOf(subLine);subDesc=lines[i+1]||''}
- out.subKegiatanUraian=subDesc.replace(/^\d+(?:\.\d+){3,6}\s*/,'').trim().slice(0,180);
+ const pr=splitCode(stripLabel(valueFor(['Program']),'Program'));
+ out.program=stripLabel(pr.name,'Program');
+ const kg=splitCode(stripLabel(valueFor(['Kegiatan']),'Kegiatan'));
+ out.kodeKegiatan=kg.code;
+ out.kegiatan=stripLabel(kg.name,'Kegiatan');
+ const sk=splitCode(stripLabel(valueFor(['Sub Kegiatan']),'Sub Kegiatan'));
+ out.subKegiatan=sk.code||(flat.match(/sub\s*kegiatan\s*[:.\-]?\s*(\d+(?:\.\d+){1,7})/i)||['',''])[1];
+ out.subKegiatanUraian=stripLabel(sk.name.replace(/^\d+(?:\.\d+){1,7}\s*/,''),'Sub Kegiatan').slice(0,180);
+ /* pola kode DPA tanpa label berulang: 1.02 Program | 1.02.02 Kegiatan | 1.02.02.2.02.0017 Sub Kegiatan | 5.xxx Rekening */
+ const codeInfo=s=>{const m=String(s||'').match(/^(\d+(?:\.\d+){1,7})\s+(.+)$/);if(!m)return null;const parts=m[1].split('.');return{code:m[1],parts:parts.length,last:parts[parts.length-1],name:m[2].trim()}};
+ out._progFound=!!out.program;
+ lines.filter(l=>!/tanggal|jumlah|pagu|total|sumber\s*dana|apbd/i.test(l)).forEach(l=>{
+  const c=codeInfo(l);if(!c)return;
+  if(/^5\./.test(c.code)){if(!out.kodeRekening)out.kodeRekening=c.code}
+  else if(c.parts>=5||/^\d{4,}$/.test(c.last)){if(!out.subKegiatan){out.subKegiatan=c.code;out.subKegiatanUraian=c.name}}
+  else if(c.parts>=3){if(!out.kodeKegiatan){out.kodeKegiatan=c.code;out.kegiatan=c.name}}
+  else if(!out._progFound){out.program=stripLabel(c.name,'Program');out._progFound=true}
+ });
+ delete out._progFound;
  const rekLine=lines.find(l=>/kode\s*rekening|kode\s*akun/i.test(l))||'';
- out.kodeRekening=(rekLine.match(/\b\d+(?:\.\d+){3,6}\b/)||[''])[0]||rekLine.replace(/^.*?kode\s*(?:rekening|akun)\s*[:.\-]?\s*/i,'').trim();
+ if(rekLine)out.kodeRekening=(rekLine.match(/\b\d+(?:\.\d+){3,7}\b/)||[''])[0]||rekLine.replace(/^.*?kode\s*(?:rekening|akun)\s*[:.\-]?\s*/i,'').trim();
  const fund=flat.match(/\b(APBD-?P?|BOK|DAK|DMO|PAD)\b/i);
  if(fund)out.sumberDana=fund[1].toUpperCase();
  const dpaNo=flat.match(/\d+(?:\.\d+){2,}\s+tanggal\s+\d{1,2}\s+\w+\s+\d{4}/i)||flat.match(/(?:DPA|DPPA)\s*(?:Nomor|No\.?)?\s*[:.]?\s*([\d.\/-]{5,})/i);
@@ -1045,6 +1062,7 @@ function parseDpaText(text,fname){
  let amt=(amountLine.match(/(?:jumlah|pagu|total)[^0-9]{0,40}([\d.]+)/i)||['',''])[1];
  if(!amt){const all=(flat.match(/\d{1,3}(?:\.\d{3})+/g)||[]).map(s=>Number(s.replace(/\./g,'')));if(all.length)amt=String(Math.max.apply(null,all))}
  out.nilaiKontrak=amt?String(Number(amt.replace(/\./g,''))||''):'';
+ out.caraBayar=stripLabel(valueFor(['Cara Pembayaran','Cara Bayar']),'Cara Pembayaran');
  if(!out.program)out.program=fname.replace(/\.[^.]+$/,'').slice(0,120);
  return out;
 }
