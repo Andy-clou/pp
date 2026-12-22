@@ -1065,6 +1065,7 @@ function parseDpaText(text,fname){
  out.nilaiKontrak=amt?String(Number(amt.replace(/\./g,''))||''):'';
  out.caraBayar=stripLabel(valueFor(['Cara Pembayaran','Cara Bayar']),'Cara Pembayaran');
  if(!out.program)out.program=fname.replace(/\.[^.]+$/,'').slice(0,120);
+ if(!out.subKegiatanUraian)out.subKegiatanUraian=fname.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').trim().slice(0,180);
  return out;
 }
 async function importDpa(e){
