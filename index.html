@@ -1213,6 +1213,16 @@ function rspjProgram(text){
  for(let j=i+1;j<Math.min(lines.length,i+3);j++){const nx=lines[j].trim();if(/^[A-Z][A-Z\s\-\/]{2,}$/.test(nx)){s+=' '+nx;continue}break}
  return s.replace(/\s+/g,' ').trim();
 }
+function rspjKegiatan(text){
+ const lines=String(text||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
+ for(const l of lines){
+  if(/^Sub\s*Kegiatan\b/i.test(l))continue;
+  let m=l.match(/^Kegiatan\s*:?\s*(?:(\d+(?:\.\d+){1,7})\s+)?(.+)$/i);
+  if(!m)m=l.match(/^(\d+(?:\.\d+){2,3})\s+([A-Za-z].+)$/);
+  if(m)return{code:(m[1]||'').trim(),name:(m[2]||'').trim()};
+ }
+ return{code:'',name:''};
+}
 function rspjStage(){
  const ta=$('ocrText');if(!ta)return;
  const text=ta.value||'';
@@ -1233,13 +1243,13 @@ function rspjRender(fname){
  h+='<details style="margin:10px 0"><summary class="note" style="cursor:pointer">Lihat / perbaiki teks hasil ekstraksi</summary><textarea id="ocrText" rows="10">'+esc(text.slice(0,120000))+'</textarea><div class="row-actions" style="margin-top:8px"><button class="btn sm" onclick="rspjStage()">Baca ulang teks</button></div></details>';
  if(!pendingImport.length)h+='<p class="note">Tidak ada baris anggaran terdeteksi. Periksa teks ekstraksi lalu klik Baca ulang teks.</p>';
  else{
-  h+='<p class="note" style="margin-bottom:8px">Rincian kegiatan terdeteksi: <b>'+Object.values(pendingItems||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0)+' item</b> — ikut masuk ke Rincian Barang saat baris di-Pakai.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode rekening</th><th>Uraian</th><th>Sub Kegiatan</th><th>Kode Sub</th><th>Sumber dana</th><th>Pagu (Rp)</th><th>TA</th><th>Rincian</th><th></th></tr></thead><tbody>';
+  h+='<p class="note" style="margin-bottom:8px">Rincian kegiatan terdeteksi: <b>'+Object.values(pendingItems||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0)+' item</b> — ikut masuk ke Rincian Barang saat baris di-Pakai.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode rekening</th><th>Uraian</th><th>Sub Kegiatan</th><th>Kode Sub</th><th>Kegiatan</th><th>Sumber dana</th><th>Pagu (Rp)</th><th>TA</th><th>Rincian</th><th></th></tr></thead><tbody>';
   pendingImport.forEach((x,i)=>{
     const its=(pendingItems[x.account+'|'+x.activity]||pendingItems[x.account+'|']||[]).length;
    h+='<tr><td><input value="'+esc(x.account||'')+'" oninput="pendingImport['+i+'].account=this.value"></td>'
     +'<td>'+esc(x.name||'')+'</td>'
     +'<td>'+esc(x.activity||'')+'</td>'
-    +'<td>'+esc(x.activityCode||'')+'</td>'
+    +'<td>'+esc(x.activityCode||'')+'</td><td>'+esc(rspjKegiatan(text).name)+'</td>'
     +'<td><select onchange="pendingImport['+i+'].fund=this.value">'+['APBD','BOK'].map(f=>'<option '+(x.fund===f?'selected':'')+'>'+f+'</option>').join('')+'</select></td>'
     +'<td><input type="number" value="'+(Number(x.budget)||0)+'" oninput="pendingImport['+i+'].budget=Number(this.value)||0"></td>'
     +'<td>'+esc(x.year||'')+'</td><td>'+its+' item</td>'
@@ -1251,7 +1261,8 @@ function rspjRender(fname){
 }
 function rspjToRecord(x){
  const prog=rspjProgram($('ocrText')?.value||'');
- return {program:prog||'',kodeKegiatan:'',kegiatan:'',subKegiatan:x.activityCode||'',subKegiatanUraian:x.activity||'',kodeRekening:x.account||'',uraianRekening:x.name||'',sumberDana:x.fund||'',noDpa:'',tahunAnggaran:x.year||'',nilaiKontrak:Number(x.budget)>0?String(Number(x.budget)):'',caraBayar:''};
+ const kg=rspjKegiatan($('ocrText')?.value||'');
+ return {program:prog||'',kodeKegiatan:kg.code,kegiatan:kg.name,subKegiatan:x.activityCode||'',subKegiatanUraian:x.activity||'',kodeRekening:x.account||'',uraianRekening:x.name||'',sumberDana:x.fund||'',noDpa:'',tahunAnggaran:x.year||'',nilaiKontrak:Number(x.budget)>0?String(Number(x.budget)):'',caraBayar:''};
 }
 function rspjSaveRow(i,silent){
  const x=pendingImport[i];if(!x||!x.account)return -1;
@@ -1279,6 +1290,8 @@ function rspjApply(i){
  if(Number(x.budget)>0)d.nilaiKontrak=String(Number(x.budget));
  const prog=rspjProgram($('ocrText')?.value||'');
  if(prog)d.program=prog;
+ const kgF=rspjKegiatan($('ocrText')?.value||'');
+ if(kgF.name){d.kegiatan=kgF.name;d.kodeKegiatan=kgF.code}
  rspjSaveRow(i,true);
  const its=(pendingItems[x.account+'|'+x.activity]||pendingItems[x.account+'|']||[]).filter(it=>!it.fund||!x.fund||it.fund===x.fund);
  if(its.length)d.items=its.map(it=>({nama:it.name,qty:String(it.qty),satuan:it.unit||'Unit',harga:String(it.price||''),catatan:it.spec||it.group||''}));
