@@ -1033,7 +1033,7 @@ function parseDpaText(text,fname){
   return'';
  };
  const pr=splitCode(stripLabel(valueFor(['Program']),'Program'));
- out.program=stripLabel(pr.name,'Program');
+ out.program=pr.name?('PROGRAM '+stripLabel(pr.name,'Program')).trim():'';
  const kg=splitCode(stripLabel(valueFor(['Kegiatan']),'Kegiatan'));
  out.kodeKegiatan=kg.code;
  out.kegiatan=stripLabel(kg.name,'Kegiatan');
@@ -1048,7 +1048,7 @@ function parseDpaText(text,fname){
   if(/^5\./.test(c.code)){if(!out.kodeRekening)out.kodeRekening=c.code}
   else if(c.parts>=5||/^\d{4,}$/.test(c.last)){if(!out.subKegiatan){out.subKegiatan=c.code;out.subKegiatanUraian=c.name}}
   else if(c.parts>=3){if(!out.kodeKegiatan){out.kodeKegiatan=c.code;out.kegiatan=c.name}}
-  else if(!out._progFound){out.program=stripLabel(c.name,'Program');out._progFound=true}
+  else if(!out._progFound){out.program=('PROGRAM '+stripLabel(c.name,'Program')).trim();out._progFound=true}
  });
  delete out._progFound;
  const rekLine=lines.find(l=>/kode\s*rekening|kode\s*akun/i.test(l))||'';
