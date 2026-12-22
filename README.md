@@ -22,7 +22,8 @@ Aplikasi web satu file (`index.html`) untuk mempercepat pengisian **BAST** dan b
 - **Terbilang rupiah & tanggal bahasa Indonesia** otomatis.
 - **Output ganda**: Cetak/PDF (tampilan persis format dinas) dan Word `.doc`.
 - **Template resmi DOCX**: unggah `.docx` kantor dengan placeholder `{namaPenyedia}`, `{#items}...{/items}` → hasil `.docx` dengan format asli utuh.
-- **2 database master**: Penyedia dan Pejabat Penandatangan — tinggal pilih di form, isian otomatis terisi. (Data program/kegiatan/DPA diisi manual di form Anggaran.)
+- **2 database master**: Penyedia dan Pejabat Penandatangan — tinggal pilih di form, isian otomatis terisi.
+- **Impor DPA (PDF)**: kode pembaca dari RuangSPJ (`readPdfRka`/`parseRkaRows`, lazy-load pdf.js + `pdfTextLines` + OCR Tesseract untuk hasil pindai) dipasang di halaman Anggaran — baris rekening terdeteksi otomatis, klik **Pakai** untuk mengisi form Anggaran (kode rekening, sub kegiatan, sumber dana, tahun, pagu, program).
 - **Impor Excel** (`Ringkasan Kontrak.xlsx`) dan **Impor Word/Teks**.
 - **Banyak proyek** (1 proyek = 1 kontrak), simpan otomatis di browser, ekspor/impor JSON sebagai cadangan.
 - Checklist kelengkapan data sebelum cetak.
@@ -42,7 +43,7 @@ lalu buka http://localhost:8765/
 ### Alur singkat
 
 0. Menu **KERJA → Input Cepat** adalah jalur utama: pilih Penyedia/Pejabat dari database, isi 5 field pokok, ketik satu nomor urut — sisanya otomatis. Form rinci tetap ada di **FORM LENGKAP (OPSIONAL)**.
-1. Isi program/kegiatan/DPA secara manual di menu **Anggaran** bila perlu.
+1. Di menu **Anggaran**, klik **Pilih PDF DPA/RKA** (kode impor dari RuangSPJ), periksa barisnya, lalu klik **Pakai**.
 2. Lakukan pula untuk **Data Penyedia** dan **Data Pejabat** agar tinggal dipilih di form.
 3. Menu **KERJA** → isi Kontrak/SPK, pilih Penyedia & Pejabat, isi Nomor Dokumen dan Rincian Barang.
 4. Menu **DOKUMEN → Dokumen & Cetak** → pilih berkas → **Cetak/PDF** atau **Word**.

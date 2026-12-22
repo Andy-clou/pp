@@ -203,7 +203,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #128178;outline-offset
   <div class="page hidden" id="page-kontrak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Kontrak / SPK</h1><p>Informasi dasar surat perjanjian kerja dan pelaksanaan pekerjaan.</p></div><div class="panel"><div class="grid" id="f-kontrak"></div></div></div>
   <div class="page hidden" id="page-rekanan"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Penyedia &amp; Rekening</h1><p>Pilih penyedia dari database atau isi manual.</p></div><div class="panel"><div class="grid" id="f-rekanan"></div></div><div class="panel"><div class="panel-head"><h2>Impor Data</h2></div><div class="row-actions"><label class="btn sm" style="margin:0">Impor Excel<input type="file" accept=".xlsx,.xls" class="hidden" onchange="importExcel(event)"></label><label class="btn sm" style="margin:0">Impor Word / Teks<input type="file" accept=".docx,.txt" class="hidden" onchange="importWord(event)"></label><button class="btn sm" onclick="goPage('dbPen')">Kelola Data Penyedia</button></div></div></div>
   <div class="page hidden" id="page-pejabat"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pejabat Penandatangan</h1><p>Pilih pejabat dari database; NIP terisi otomatis.</p></div><div class="panel"><div class="grid" id="f-pejabat"></div></div><div class="panel"><div class="panel-head"><h2>Data Master</h2><button class="btn sm" onclick="goPage('dbPeg')">Kelola Data Pejabat</button></div></div></div>
-  <div class="page hidden" id="page-anggaran"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Anggaran</h1><p>Program, kegiatan, DPA, dan nilai kontrak.</p></div><div class="panel"><div class="grid" id="f-anggaran"></div></div></div>
+  <div class="page hidden" id="page-anggaran"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Anggaran</h1><p>Program, kegiatan, DPA, dan nilai kontrak.</p></div><div class="panel"><div class="grid" id="f-anggaran"></div></div><div class="panel"><div class="panel-head"><h2>Impor DPA (PDF) — kode dari RuangSPJ</h2><small>readPdfRka &middot; parseRkaRows</small></div><div class="row-actions"><label class="btn primary" style="margin:0">Pilih PDF DPA/RKA<input type="file" id="dpaRuangFile" accept=".pdf,application/pdf" class="hidden" onchange="readPdfRkaApp(event)"></label><span class="note">Diproses di browser. Hasil di bawah bisa dikoreksi sebelum diterapkan.</span></div><div id="dpaRuangResult" style="margin-top:12px"></div></div></div>
   <div class="page hidden" id="page-nomor"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Nomor &amp; Tanggal Dokumen</h1><p>Masukkan nomor urut tengah saja; prefix 440/ dan tahun otomatis mengikuti Tahun Anggaran.</p></div><div class="panel"><div id="f-nomor"></div></div></div>
   <div class="page hidden" id="page-items"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Rincian Barang / Pekerjaan</h1><p>Daftar item yang diserahterimakan.</p></div><div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:36px">No</th><th>Nama Barang / Produk</th><th style="width:80px">Qty</th><th style="width:100px">Satuan</th><th style="width:150px">Harga Satuan (Rp)</th><th style="width:140px">Total (Rp)</th><th style="width:130px">Catatan</th><th style="width:44px"></th></tr></thead><tbody id="itemsBody"></tbody></table></div><div class="row-actions" style="margin-top:12px"><button class="btn sm primary" onclick="addItem()">+ Tambah Item</button><span class="note" id="totInfo"></span></div></div></div>
   <div class="page hidden" id="page-pajak"><div class="page-head"><div class="eyebrow">Form Data</div><h1>Pajak</h1><p>Perhitungan DPP, PPN, dan PPh otomatis.</p></div><div class="panel"><div class="grid" id="f-pajak"></div><div class="note" id="pajakInfo" style="margin-top:10px;line-height:1.9"></div><div id="checklist" style="margin-top:14px"></div></div></div>
@@ -978,6 +978,312 @@ renderItems=function(){
 };
 const _recalcQ=recalc;
 recalc=function(){_recalcQ();syncQuickSummary()};
+
+/* ================= IMPOR DPA DARI RUANGSPJ (dimasukkan apa adanya, disesuaikan pemanggilnya) ================= */
+let pendingImport=[],pendingItems={},rkaDocTotal=0;
+function parseRkaRows(lines,unit,fund,fallbackActivity,budgetYear){let rows=[],activity=fallbackActivity||'',activityCode='',actCode=s=>String(s||'').replace(/,/g,'.'),clean=s=>String(s||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim(),isRp=s=>/^Rp\.?$/i.test(s);let fb=String(fallbackActivity||'').match(/^\s*(\d{1,5}(?:[.,]\d{1,5}){2,6})\s+(.+)$/);if(fb){activityCode=actCode(fb[1]);activity=clean(fb[2])}let perubahan=lines.some(l=>/Rincian Perhitungan Sebelum/i.test(String(l||'')))&&lines.some(l=>/Bertambah\s*\//i.test(String(l||'')));let year=String(budgetYear||'').trim()||(lines.join('\n').match(/Tahun Anggaran\s*(\d{4})/i)||[])[1]||'';for(let i=0;i<lines.length;i++){let line=clean(lines[i]);if(!line)continue;line=line.replace(/\b(5(?:[,.]\d{1,5}){5})\b/g,s=>s.replace(/,/g,'.')).replace(/\b(1(?:[,.]\d{1,5}){2,6})\b/g,s=>s.replace(/,/g,'.'));let sub=line.match(/Sub\s*Kegiatan\s*:?\s*([\d.]+)\s+(.+)/i);if(sub){activityCode=actCode(sub[1]);activity=clean(sub[2]);continue}let keg=line.match(/^Kegiatan\s*:?\s*(\d{1,5}(?:\.\d{1,5}){2,6})\s+(.+)$/i);if(keg){if(!activityCode)activityCode=actCode(keg[1]);if(!activity)activity=clean(keg[2]);continue}let bare=line.match(/^(1(?:\.\d{1,5}){5})\s+([A-Za-z].+)$/);if(bare){activityCode=actCode(bare[1]);activity=clean(bare[2]);continue}let m=line.match(/^(5(?:\.\d{1,5}){5})(?=\s|$)/);if(!m)continue;let code=m[1],rest=clean(line.slice(m[0].length)),block=[rest];for(let j=i+1;j<Math.min(i+7,lines.length);j++){let nxt=clean(lines[j]);if(!nxt)continue;if(/^5(?:\.\d{1,5}){1,5}(?=\s|$)/.test(nxt))break;block.push(nxt);if(block.length>=6)break}let suffix='',base=code,lastSeg=code.split('.').pop();if(/^\d{5}$/.test(lastSeg)){suffix=lastSeg.slice(-2);base=code.slice(0,-2)}if(!suffix){for(let b of block){let sm=b.match(/^(\d{2})(?:\s|$)/);if(sm){suffix=sm[1];break}}}if(!suffix)continue;if(perubahan){let amtRe=/\(?-?[\d]{1,3}(?:\.\d{3})*(?:[.,]\d{2})\)?/g;let pName='',pBudget=null;for(let b of block){let amts=[...b.matchAll(amtRe)].map(x=>({index:x.index,value:moneyValue(x[0].replace(/[()]/g,''))}));if(amts.length>=2){pBudget=amts[1].value;let cand=clean(b.slice(0,amts[0].index)).replace(/[|:;\-]+$/,'').trim();if(cand)pName=pName?clean(pName+' '+cand):cand;break}if(!pName&&/[A-Za-z]{2}/.test(b)&&!/^\d/.test(b)&&!/^\[/.test(b))pName=b}if(pBudget===null)continue;if(!pName)pName=base+suffix;let acct=base+suffix,fundSums=new Map(),fundLabels=new Map(),gAmt=null,pendFund='';let canonF=s=>/(?:BOK|DAK\s*Non\s*-?\s*Fisik)/i.test(s)?'BOK':/DAU|Dana Alokasi Umum/i.test(s)?'APBD':/Pajak Rokok|Penerimaan|Pendapatan|Pembiayaan/i.test(s)?'APBD':/APBD/i.test(s)?'APBD':'';for(let j=i+1;j<lines.length;j++){let gl=clean(lines[j]).replace(/\b(5(?:[,.]\d{1,5}){5})\b/g,s=>s.replace(/,/g,'.'));if(/^5(?:\.\d{1,5}){1,5}(?=\s|$)/.test(gl))break;if(/^\[\s*#\s*\]/i.test(gl)){gAmt=null;pendFund='';let ga=[...gl.matchAll(amtRe)].map(x=>moneyValue(x[0].replace(/[()]/g,'')));if(ga.length>=2)gAmt=ga[1];continue}let sd=gl.match(/^Sumber Dana\s*:\s*(.+)$/i);if(sd){let f=canonF(sd[1]);if(f){if(!fundLabels.has(f))fundLabels.set(f,clean(sd[1]));if(gAmt!==null){fundSums.set(f,(fundSums.get(f)||0)+gAmt);gAmt=null}else pendFund=f}continue}let ga2=[...gl.matchAll(amtRe)].map(x=>moneyValue(x[0].replace(/[()]/g,'')));if(gAmt===null&&ga2.length>=3&&/^[()\-.,\d\s]+$/.test(gl)){gAmt=ga2[1];if(pendFund){fundSums.set(pendFund,(fundSums.get(pendFund)||0)+gAmt);gAmt=null;pendFund=''}}}if(pBudget>0){let fsTotal=[...fundSums.values()].reduce((s,x)=>s+x,0);rows.push({account:acct,name:pName,activity,activityCode,budget:pBudget,unit,fund:(fundSums.size?[...fundSums.keys()][0]:fund),year,...(fundSums.size&&fsTotal===pBudget?{fundSums:Object.fromEntries(fundSums),fundLabels:Object.fromEntries(fundLabels)}:{})})}else{rows.push({account:acct,name:pName,activity,activityCode,budget:0,unit,fund,year,perubahanZero:true})}continue}let name='',money=0;for(let b of block){if(isRp(b)||/^(spesifikasi|sumber dana|sumber pendanaan|jumlah\b|\()/i.test(b))continue;let mm=moneyMatches(b);if(mm.length){let last=mm[mm.length-1];if(!money)money=last.value;let cand=clean(b.slice(0,last.index)).replace(/^Rp\.?\s*/i,'').replace(/\s*Rp\.?\s*$/i,'').replace(/[|:;,\-]+$/,'').trim();if(!name&&/[A-Za-z]{2}/.test(cand)&&!/^\d/.test(cand))name=cand}else if(!name&&/[A-Za-z]{2}/.test(b)&&!/^\d/.test(b)&&!/^\[/.test(b))name=b}name=clean(name).replace(/^uraian\s*[:\-]?\s*/i,'').replace(/\s*Rp\.?$/i,'').trim();if(!name&&money)name=base+suffix;if(money>=1000&&name&&!/^(jumlah|total|sub jumlah)/i.test(name))rows.push({account:base+suffix,name,activity,activityCode,budget:money,unit,fund,year})}let map=new Map();rkaDuplicateCount=0;rows.forEach(x=>{let k=x.account+'|'+x.activity;if(map.has(k))rkaDuplicateCount++;map.set(k,x)});return [...map.values()]}
+function parseRkaItems(lines){
+  const clean=s=>String(s||'').replace(/ /g,' ').replace(/\s+/g,' ').trim();
+  const money=s=>{let t=String(s||'').replace(/[^\d.,]/g,'');t=t.replace(/[.,]\d{2}$/,'');return Number(t.replace(/\D/g,''))||0};
+  const qty=s=>{let t=String(s||'').trim();if(/^\d{1,3}(?:\.\d{3})+$/.test(t))return Number(t.replace(/\D/g,''));if(/,/.test(t)&&!/\.\d{3}$/.test(t))return parseFloat(t.replace('.','').replace(',','.'))||0;return Number(t.replace(/\D/g,''))||0};
+  const skipPrev=s=>/^(spesifikasi|sumber dana|jumlah\b|\[|rincian anggaran|satuan kerja|kode rekening|koefisien|formulir|rencana kerja|rka-belanja|skpd|pemerintahan|urusan|bidang urusan|unit organisasi|sub unit|program\s*:|sub kegiatan|spm\s*:|jenis layanan|sumber pendanaan|lokasi\s*:|waktu pelaksanaan|alokasi|indikator|capaian|masukan|rp\.?$|5(?:\.\d{1,5}){1,5}(?=\s|$))/i.test(s)||/^rp\.?\s*[\d.,]+$/i.test(s)||/^\d{1,3}(?:\.\d{3})+(?:,\d{2})?$/.test(s);
+  const calcStandalone=/^([\d.,]+)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+(\d+(?:[.,]\d+)?)\s*%\s*Rp\.?\s*([\d.,]+)$/;
+  const calcEmbedded=/^(.+?)\s+([\d.,]+)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+(\d+(?:[.,]\d+)?)\s*%\s*Rp\.?\s*([\d.,]+)$/;
+  const specProduct=/^Spesifikasi\s*:\s*(.+?)\s+(\d+)\s*x\s*([\d.,]+)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+\d+\s*%\s*Rp\.?\s*([\d.,]+)$/i;
+  const specNoUnit=/^Spesifikasi\s*:\s*(.+?)\s*\/\s*([\d.,]+)\s*-\s*([\d.,]+)\s+\d+\s*%\s*Rp\.?\s*([\d.,]+)$/i;
+  const fragEmbed=/^(.+?)\s+([\d.,]+)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+\d+\s*%$/;
+  const fragStandalone=/^([\d.,]+)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+\d+\s*%$/;
+  let out=new Map(),cur='',curAct='',prevText='',bracket='',bracketFund='',bracketFundLabel='',_subSeen=false,_lastSpecTarget=null;
+  const addItem=(name,q,unit,price,group,spec)=>{
+    name=clean(name).replace(/^[\[\]\-\s]+/,'').trim();
+    unit=clean(unit).replace(/\s*\/\s*/g,'/')||'unit';
+    if(!cur||!name||q<=0||price<0)return;
+    let key=cur+'|'+curAct;
+    if(!out.has(key))out.set(key,new Map());
+    let m=out.get(key),k=clean(group||bracket||'').toLowerCase()+'|'+(bracketFund||'')+'|'+name.toLowerCase()+'|'+unit+'|'+price;
+    if(m.has(k)){m.get(k).qty+=q;if(!m.get(k).spec&&spec)m.get(k).spec=clean(spec)}else m.set(k,{name,qty:q,unit,price,group:clean(group||bracket||''),fund:bracketFund||'',fundLabel:bracketFundLabel||'',spec:clean(spec||'')});_lastSpecTarget=m.get(k);
+  };
+  const perubahanDoc=lines.some(l=>/Rincian Perhitungan Sebelum/i.test(String(l||'')))&&lines.some(l=>/Bertambah\s*\//i.test(String(l||'')));
+  const dedupeUnit=u=>{let t=clean(u).replace(/\s*\/\s*/g,'/');let m=t.match(/^(.+?)\s+\1$/);return m?m[1]:t};
+  const amtTok='[\\d]{1,3}(?:\\.\\d{3})+(?:[.,]\\d{2})?|\\d+[.,]\\d{2}|\\d+';
+  const pTwoLine2=new RegExp(`^([A-Za-z][A-Za-z/ ]*?)\\s+(${amtTok})\\s+(?:-\\s*)?(${amtTok})\\s+([A-Za-z][A-Za-z/ ]*?)\\s+(${amtTok})\\s+(?:-\\s*)?(${amtTok})(?:\\s+\\(?-?[\\d.,]+\\)?)?$`);
+  const pSingle=new RegExp(`^([\\d.,]+)\\s+([A-Za-z][A-Za-z/ ]*?)\\s+(${amtTok})\\s+(?:-\\s*)?(${amtTok})\\s+([\\d.,]+)\\s+([A-Za-z][A-Za-z/ ]*?)\\s+(${amtTok})\\s+(?:-\\s*)?(${amtTok})(?:\\s+\\(?-?[\\d.,]+\\)?)?$`);
+  const pEmbed=new RegExp(`^(.+?)\\s+([\\d.,]+)\\s+([A-Za-z][A-Za-z/ ]*?)\\s+(${amtTok})\\s+(?:-\\s*)?(${amtTok})\\s+([\\d.,]+)\\s+([A-Za-z][A-Za-z/ ]*?)\\s+(${amtTok})\\s+(?:-\\s*)?(${amtTok})(?:\\s+\\(?-?[\\d.,]+\\)?)?$`);
+  const nextAmt=i=>{for(let j=i+1;j<Math.min(i+3,lines.length);j++){let raw=clean(lines[j]);if(/^rp\.?$/i.test(raw))continue;let nxt=raw.replace(/^Rp\.?\s*/i,'');if(/^\d[\d.]*,\d{2}$/.test(nxt))return money(nxt);return 0}return 0};
+  for(let i=0;i<lines.length;i++){
+    let line=clean(lines[i]);if(!line)continue;
+    line=line.replace(/\b(5(?:[,.]\d{1,5}){5})\b/g,s=>s.replace(/,/g,'.')).replace(/\b(1(?:[,.]\d{1,5}){2,6})\b/g,s=>s.replace(/,/g,'.'));
+    let sub=line.match(/Sub\s*Kegiatan\s*:?\s*([\d.]+)\s+(.+)/i);if(sub){curAct=clean(sub[2]);continue}
+    let bare=line.match(/^(1(?:\.\d{1,5}){5})\s+([A-Za-z].+)$/);if(bare){curAct=clean(bare[2]);continue}
+    let hm=line.match(/^(5(?:\.\d{1,5}){5})(?=\s|$)/);
+    if(hm){
+      let code=hm[1],base=code,suffix='',lastSeg=code.split('.').pop();
+      if(/^\d{5}$/.test(lastSeg)){suffix=lastSeg.slice(-2);base=code.slice(0,-2)}
+      if(!suffix){for(let j=i+1;j<Math.min(i+4,lines.length);j++){let nxt=clean(lines[j]);let sm=nxt.match(/^(\d{2})(?:\s|$)/);if(sm){suffix=sm[1];break}}}
+      cur=suffix?base+suffix:'';prevText='';bracket='';bracketFund='';bracketFundLabel='';_subSeen=false;_lastSpecTarget=null;continue;
+    }
+    if(/^\[\s*#\s*\]/i.test(line)){bracket=line.replace(/^\[\s*#\s*\]\s*/i,'').replace(/\s*Rp\.?$/i,'');bracketFund='';bracketFundLabel='';prevText='';_subSeen=false;_lastSpecTarget=null;for(let j=i+1;j<Math.min(i+6,lines.length);j++){let nl=clean(lines[j]);if(!nl)continue;if(/^(sumber dana|\[|5(?:\.\d{1,5}){1,5}(?=\s|$)|rincian anggaran|satuan kerja|rincian perhitungan|bertambah|kode rekening|koefisien|sipd-ri)/i.test(nl))break;let txt=nl.replace(/(\s*-?\s*[\d.,]+)+\s*$/,'').replace(/\s*Rp\.?$/i,'').trim();if(!txt||/^Rp\.?$/i.test(txt))continue;bracket=clean(bracket+' '+txt).replace(/\s*Rp\.?$/i,'')}continue}
+    if(/^\[\s*-\s*\]/i.test(line))_subSeen=true;
+    let _spm=line.match(/^Spesifikasi\s*:\s*(.+)$/i);
+    if(_spm&&cur&&_lastSpecTarget&&!/[.,]\d{2}/.test(line)){
+      let _spec=clean(_spm[1]).replace(/^-\s*/,'').replace(/\s+x\s+[\d.,]+.*$/i,'').replace(/(\s*\/\s*(?:Hari|Kali|Jam|Orang|Lembar|Porsi|Paket|Buah|Kotak))+\s*$/i,'').replace(/[\/\-]+$/,'').trim();
+      let _sw=_spec.split(/\s+/);while(_sw.length>=2&&_sw[_sw.length-1]===_sw[_sw.length-2])_sw.pop();_spec=_sw.join(' ');
+      if(_spec&&_spec!=='-'&&!/^-+$/.test(_spec)&&!/^x\s*[\d.,]+(\s+x\s+[\d.,]+)*$/i.test(_spec)&&!_lastSpecTarget.spec)_lastSpecTarget.spec=_spec;
+      continue;
+    }
+    let sdLine=line.match(/^Sumber Dana\s*:\s*(.+)$/i);if(sdLine){let f=sdLine[1];bracketFundLabel=clean(f);bracketFund=/(?:BOK|DAK\s*Non\s*-?\s*Fisik)/i.test(f)?'BOK':/DAU/i.test(f)?'APBD':/Pajak Rokok|Penerimaan|Pendapatan|Pembiayaan/i.test(f)?'APBD':/APBD/i.test(f)?'APBD':clean(f)}
+    if(perubahanDoc&&cur){
+      const joinPrev=prefix=>{prefix=clean(prefix);if(prevText&&!skipPrev(prevText)&&/[A-Za-z]/.test(prevText)&&!/^\d/.test(prevText)&&!/^(spesifikasi|sumber)/i.test(prevText)&&prevText.length<=60&&(/[a-z,]$/.test(prevText)||/^[a-z]/.test(prefix)))return clean(prevText+' '+prefix);return prefix};
+      const goodPrev=prevText&&!skipPrev(prevText)&&/[A-Za-z]/.test(prevText)&&!/^\d/.test(prevText);
+      let onlyTwo=line.match(/^([\d.,]+)\s+([\d.,]+)$/);
+      let p1=onlyTwo?null:line.match(/^(.+?)\s+([\d.,]+)\s+([\d.,]+)$/);
+      if(onlyTwo||p1){
+        let p2=clean(lines[i+1]||'').match(pTwoLine2);
+        if(p2){
+          let qS=qty(onlyTwo?onlyTwo[2]:p1[3]),price=money(p2[5]),amtS=money(p2[6]);
+          let nm=onlyTwo?(goodPrev?prevText:''):joinPrev(p1[1]);
+          if(qS>0&&nm&&Math.abs(qS*price-amtS)<=21111)addItem(nm,qS,dedupeUnit(p2[4]),price);
+          prevText='';i++;continue;
+        }
+      }
+      let pfrag=line.match(/^(.+?)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+\2$/);
+      if(pfrag){
+        let amtToks=clean(lines[i+1]||'').split(/\s+/).filter(t=>/^-?[\d.,]+$/.test(t)&&/[.,]\d{2}$/.test(t));
+        if(amtToks.length>=3){
+          let amtS=money(amtToks[amtToks.length-2]),price=money(amtToks[amtToks.length-3]),qS=qty(pfrag[3]);
+          let nm=joinPrev(pfrag[1].replace(/\s+[\d.,]+$/,''));
+          if(qS>0&&price>0&&nm&&!skipPrev(nm)&&Math.abs(qS*price-amtS)<=21111){addItem(nm,qS,dedupeUnit(pfrag[2]),price);prevText='';i++;continue}
+        }
+      }
+      let pfrag2=!pfrag?line.match(/^(.+?)\s+([\d.,]+)$/):null;
+      if(pfrag2&&/[A-Za-z]{2}/.test(pfrag2[1])&&!/^\d/.test(pfrag2[1])){
+        let amtToks=clean(lines[i+1]||'').split(/\s+/).filter(t=>/^-?[\d.,]+$/.test(t)&&/[.,]\d{2}$/.test(t));
+        if(amtToks.length>=3){
+          let amtS=money(amtToks[amtToks.length-2]),price=money(amtToks[amtToks.length-3]),qS=qty(pfrag2[2]);
+          let nm=clean(pfrag2[1]).replace(/^\[\s*-\s*\]\s*/,'');
+          let words=clean(lines[i+1]||'').split(/\s+/).filter(t=>/^[A-Za-z][A-Za-z/]*$/.test(t));
+          let unit=words.length?dedupeUnit(words.join(' ')):'unit';
+          if(qS>0&&price>0&&nm&&Math.abs(qS*price-amtS)<=21111){addItem(nm,qS,unit,price);prevText='';i++;continue}
+        }
+      }
+      const _amtPair=ln=>{let toks=clean(ln).split(/\s+/).filter(t=>/^-?[\d.,]+$/.test(t)&&/[.,]\d{2}$/.test(t));if(toks.length>=5){let price=money(toks[toks.length-3]),amtS=money(toks[toks.length-2]);if(price>0&&amtS>0&&amtS%price===0&&amtS/price<=100000)return {price,amtS,qty:amtS/price}}return null};
+      const _uwords=s=>{let m=String(s||'').match(/(Orang|Hari|Jam|Kali|Lembar|Paket|Kotak|Buah|Porsi|Set)/gi);return m?[...new Set(m)]:[]};
+      let _pdual=line.match(/^Spesifikasi\s*:\s*(.+?)\s*-\s*x\s*([\d.,]+)\s*x\s*([\d.,]+)\s+([\d.,]+)\s*-\s*([\d.,]+)/i);
+      if(_pdual&&_subSeen){
+        let _price=money(_pdual[4]),_amtS=money(_pdual[5]),_nm=clean(_pdual[1]).replace(/[\/\-]+$/,'').trim();
+        if(_price>0&&_amtS>0&&_amtS%_price===0&&_nm){let _uw=_uwords(clean(lines[i+1]||''));addItem(_nm,_amtS/_price,_uw.length?_uw[0]:'Jam',_price);prevText='';continue}
+      }
+      if(_subSeen){
+        let _pa=_amtPair(lines[i+1]||'');
+        if(_pa&&!skipPrev(line)&&!/^\[/.test(line)&&!/^Spesifikasi/i.test(line)){
+          let _nm=clean(line).replace(/^\[\s*-\s*\]\s*/,'').replace(/\s+x\s+[\d.,]+.*$/,'').replace(/\s+[\d.,]+\s+[A-Za-z][A-Za-z/ ]*\/.*$/,'').replace(/(\s+[A-Za-z]+\s*\/)+$/,'').replace(/\s+[\d.,]+\s+([A-Za-z]+)(?:\s+\1)+$/,'').trim();
+          if(_nm&&/[A-Za-z]{3}/.test(_nm)&&_nm.length<=90&&!skipPrev(_nm)){
+            let _next=clean(lines[i+1]||''),_pre=_next.slice(0,_next.search(/[\d.,]+\s*,\d{2}/)>=0?_next.search(/[\d.,]+\s*,\d{2}/):_next.length);
+            let _uw=_uwords(_pre);if(!_uw.length)_uw=_uwords(line);
+            addItem(_nm,_pa.qty,_uw.length?_uw.join('/').slice(0,24):'unit',_pa.price);prevText='';i++;continue;
+          }
+        }
+      }
+      let psingle=line.match(pSingle);
+      if(psingle){
+        let qS=qty(psingle[5]),price=money(psingle[7]),amtS=money(psingle[8]);
+        let nm=goodPrev?prevText:'';
+        if(qS>0&&nm&&Math.abs(qS*price-amtS)<=21111)addItem(nm,qS,dedupeUnit(psingle[6]),price);
+        prevText='';continue;
+      }
+      let pembed=line.match(pEmbed);
+      if(pembed){
+        let qS=qty(pembed[6]),price=money(pembed[8]),amtS=money(pembed[9]);
+        let nm=joinPrev(pembed[1]);
+        if(qS>0&&nm&&!skipPrev(nm)&&Math.abs(qS*price-amtS)<=21111)addItem(nm,qS,dedupeUnit(pembed[7]),price);
+        prevText='';continue;
+      }
+      let ptail=line.match(/([\d.,]+)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+(?:-)?\s*([\d.,]+)\s+([\d.,]+)$/);
+      if(ptail&&goodPrev){
+        let qS=qty(ptail[1]),price=money(ptail[3]),amtS=money(ptail[4]);
+        if(qS>0&&price>0&&Math.abs(qS*price-amtS)<=21111)addItem(prevText,qS,dedupeUnit(ptail[2]),price),prevText='';
+        if(prevText==='')continue;
+      }
+      let fx=line.match(/x\s+([\d.,]+)\s+([A-Za-z][A-Za-z/ ]*?)\s+([\d.,]+)\s+(?:-\s*)?([\d.,]+)\s+([\d.,]+)$/);
+      if(fx&&goodPrev&&(line.match(/x\s+/g)||[]).length>=2){
+        let price=money(fx[3]),amtS=money(fx[4]);
+        if(price>0&&amtS>0&&amtS%price===0){
+          let nm=clean(prevText).replace(/(\s+[A-Za-z]+\s*\/)+$/,'').replace(/\/$/,'').trim();
+          if(nm){addItem(nm,amtS/price,dedupeUnit(fx[2]),price);prevText='';continue}
+        }
+      }
+      const feAmt=()=>{let toks=clean(lines[i+1]||'').split(/\s+/).filter(t=>/^-?[\d.,]+$/.test(t)&&/[.,]\d{2}$/.test(t));return toks.length>=3?{price:money(toks[toks.length-3]),amtS:money(toks[toks.length-2])}:null};
+      const feUnit=(frag,nxtLine)=>{let w=clean(frag).replace(/\/\s*$/,'').split(/\s+/).filter(Boolean);let base=w.length?w[0]:'unit';let cm=String(nxtLine||'').match(/\/\s*([A-Za-z]+)\s*\//);return cm?base+'/'+cm[1]:dedupeUnit(clean(frag).replace(/\/\s*$/,''))};
+      let femb=line.match(/^(.+?)\s+(.+?)\s+([\d.,]+)\s+(.+?)$/);
+      if(femb&&femb[2].includes('/')&&femb[4].includes('/')){
+        let fa=feAmt();
+        if(fa){
+          let qS=qty(femb[3]),nm=clean(femb[1]).replace(/^\[\s*-\s*\]\s*/,'');
+          if(qS>0&&nm&&fa.price>0&&Math.abs(qS*fa.price-fa.amtS)<=21111)addItem(nm,qS,feUnit(femb[4],lines[i+1]||''),fa.price);
+          prevText='';i++;continue;
+        }
+      }
+      let fqty=line.match(/^([\d.,]+)\s+(.+?)$/);
+      if(fqty&&goodPrev&&fqty[2].includes('/')&&clean(prevText).includes('/')){
+        let fa=feAmt();
+        if(fa){
+          let qS=qty(fqty[1]),nm=clean(prevText).replace(/(\s+[A-Za-z]+\s*\/)+$/,'').replace(/\/$/,'').trim();
+          if(qS>0&&nm&&fa.price>0&&Math.abs(qS*fa.price-fa.amtS)<=21111)addItem(nm,qS,feUnit(fqty[2],lines[i+1]||''),fa.price);
+          prevText='';i++;continue;
+        }
+      }
+    }
+    if(/^5(?:\.\d{1,5}){1,5}(?=\s|$)/.test(line)){prevText='';continue}
+    if(/^\d{2}\s+[\d.,]+$/.test(line))continue;
+    let pm=line.match(specProduct);
+    if(pm&&cur){let q=qty(pm[2])*qty(pm[3]),price=money(pm[5]),amt=money(pm[6]);if(Math.abs(q*price-amt)<=21111)addItem(pm[1],q,pm[4],price);prevText='';continue}
+    let sn=line.match(specNoUnit);
+    if(sn&&cur){let q=qty(sn[2]),price=money(sn[3]),amt=money(sn[4]);if(Math.abs(q*price-amt)<=21111)addItem(sn[1],q,/honorarium/i.test(sn[1])?'Orang/Jam':'Paket',price);prevText='';continue}
+    let fm=line.match(fragEmbed);
+    if(fm&&cur){let amt=nextAmt(i),q=qty(fm[2]),price=money(fm[4]);if(amt&&Math.abs(q*price-amt)<=21111){let nm=prevText&&!skipPrev(prevText)?clean(prevText+' '+fm[1]):fm[1];addItem(nm,q,fm[3],price)}prevText='';continue}
+    let fs2=line.match(fragStandalone);
+    if(fs2&&cur){let amt=nextAmt(i),q=qty(fs2[1]),price=money(fs2[3]);if(amt&&Math.abs(q*price-amt)<=21111){let nm=prevText||bracket;if(nm&&!skipPrev(nm))addItem(nm,q,fs2[2],price)}prevText='';continue}
+    let sp=line.match(/^(\d+)\s*x\s*([\d.,]+)\s+([\d.,]+)\s+(\d+(?:[.,]\d+)?)\s*%\s*Rp\.?\s*([\d.,]+)$/);
+    if(sp&&cur){let q=qty(sp[1])*qty(sp[2]),price=money(sp[3]),amt=money(sp[5]);if(Math.abs(q*price-amt)<=21111){let nm=prevText||bracket;if(nm&&!skipPrev(nm))addItem(nm,q,/Paket/i.test(nm)?'Paket':'unit',price)}prevText='';continue}
+    let sm=line.match(calcStandalone);
+    if(sm&&cur){
+      let q=qty(sm[1]),price=money(sm[3]),amt=money(sm[5]);
+      if(Math.abs(q*price-amt)<=21111){let nm=prevText||bracket;if(nm&&!skipPrev(nm))addItem(nm,q,sm[2],price)}
+      prevText='';continue;
+    }
+    let em=line.match(calcEmbedded);
+    if(em&&cur){
+      let prefix=clean(em[1]),q=qty(em[2]),price=money(em[4]),amt=money(em[6]);
+      let ok=Math.abs(q*price-amt)<=21111;
+      let isSpec=/^spesifikasi\s*:/i.test(prefix);
+      if(ok&&amt>=1000){
+        let nm=prefix.replace(/^spesifikasi\s*:\s*/i,'').replace(/[\/\-]+$/,'').trim();
+        if(isSpec&&prevText&&!skipPrev(prevText)&&prevText.length<=45&&!prevText.includes('/'))nm=prevText;
+        if(!isSpec&&prevText&&!/^(spesifikasi|sumber)/i.test(prevText)&&(/[a-z]$/.test(prevText)||/,$/.test(prevText)||/^[a-z]/.test(prefix)))nm=clean(prevText+' '+nm);
+        if(nm&&!skipPrev(nm))addItem(nm,q,em[3],price);
+      }
+      prevText='';continue;
+    }
+    if(!skipPrev(line)&&!/^rp\.?\s/i.test(line))prevText=line;
+  }
+  let result={};
+  out.forEach((m,key)=>{result[key]=[...m.values()]});
+  return result;
+}
+function detectPdfFund(text){
+  let canon=s=>/(?:BOK|DAK\s*Non\s*-?\s*Fisik)/i.test(s)?'BOK':/DAU|Dana Alokasi Umum/i.test(s)?'APBD':/Pajak Rokok|Penerimaan|Pendapatan|Pembiayaan/i.test(s)?'APBD':/APBD/i.test(s)?'APBD':'';
+  let counts=new Map();
+  String(text||'').split(/\n/).forEach(l=>{let m=String(l).match(/Sumber Dana\s*:\s*(.+)$/i);if(!m)return;let f=canon(m[1]);if(f)counts.set(f,(counts.get(f)||0)+1)});
+  if(counts.size){return [...counts.entries()].sort((a,b)=>b[1]-a[1])[0][0]}
+  let seg=((String(text||'').match(/Sumber Pendanaan[\s\S]{0,160}/i)||[])[0]||'');
+  let f2=canon(seg);if(f2)return f2;
+  let cB=(String(text||'').match(/BOK|DAK\s*Non\s*-?\s*Fisik/gi)||[]).length,cD=(String(text||'').match(/\bDAU\b|Dana Alokasi Umum/gi)||[]).length;
+  if(cB&&cB>=cD)return 'BOK';
+  if(cD)return 'APBD';
+  return '';
+}
+function pdfTextLines(content){let map=new Map();(content.items||[]).forEach(it=>{let s=String(it.str||'').trim();if(!s)return;let y=Math.round(it.transform[5]/3)*3;if(!map.has(y))map.set(y,[]);map.get(y).push({x:it.transform[4],s})});return [...map.entries()].sort((a,b)=>b[0]-a[0]).map(([,arr])=>arr.sort((a,b)=>a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean)}
+function moneyValue(s){let t=String(s||'').replace(/[^\d.,]/g,'');if(/[.,]\d{2}$/.test(t))t=t.slice(0,-3);return Number(t.replace(/\D/g,''))||0}
+function loadScriptOnce(src,globalName){return new Promise((resolve,reject)=>{if(window[globalName])return resolve();let s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
+function rspjProgram(text){
+ const lines=String(text||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
+ const i=lines.findIndex(l=>/\bPROGRAM\b/i.test(l));
+ if(i<0)return'';
+ let s=lines[i].replace(/^\d+(?:\.\d+){1,7}\s+/,'').trim();
+ const m=s.match(/PROGRAM\b.*$/i);s=m?m[0].trim():s;
+ for(let j=i+1;j<Math.min(lines.length,i+3);j++){const nx=lines[j].trim();if(/^[A-Z][A-Z\s\-\/]{2,}$/.test(nx)){s+=' '+nx;continue}break}
+ return s.replace(/\s+/g,' ').trim();
+}
+function rspjStage(){
+ const ta=$('ocrText');if(!ta)return;
+ const text=ta.value||'';
+ const fund=detectPdfFund(text)||'APBD';
+ const taYr=(text.match(/Tahun Anggaran\s*(\d{4})/i)||[])[1]||'';
+ const jm=[...text.matchAll(/Jumlah\s*:\s*Rp\.?\s*([\d.,]+)/gi)];
+ rkaDocTotal=jm.length?moneyValue(jm[jm.length-1][1]):0;
+ pendingImport=parseRkaRows(text.split(/\n/),'Dinas Kesehatan',fund,'',taYr);
+ try{pendingItems=parseRkaItems(text.split(/\n/))}catch(e){pendingItems={}}
+ rspjRender($('dpaRuangFile')?.files?.[0]?.name||'DPA');
+}
+function rspjRender(fname){
+ const out=$('dpaRuangResult');if(!out)return;
+ const text=$('ocrText')?.value||'';
+ const prog=rspjProgram(text);
+ const total=pendingImport.reduce((s,x)=>s+Number(x.budget||0),0);
+ let h='<p class="note">Selesai — '+(fname?esc(fname):'DPA')+' dibaca · '+text.split(/\n/).filter(x=>x.trim()).length+' baris teks. Program terdeteksi: <b>'+esc(prog||'-')+'</b> · total pagu baris: <b>Rp '+rp(total)+'</b>'+(rkaDocTotal?' · total dokumen Rp '+rp(rkaDocTotal):'')+'</p>';
+ h+='<details style="margin:10px 0"><summary class="note" style="cursor:pointer">Lihat / perbaiki teks hasil ekstraksi</summary><textarea id="ocrText" rows="10">'+esc(text.slice(0,120000))+'</textarea><div class="row-actions" style="margin-top:8px"><button class="btn sm" onclick="rspjStage()">Baca ulang teks</button></div></details>';
+ if(!pendingImport.length)h+='<p class="note">Tidak ada baris anggaran terdeteksi. Periksa teks ekstraksi lalu klik Baca ulang teks.</p>';
+ else{
+  h+='<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode rekening</th><th>Uraian</th><th>Sub Kegiatan</th><th>Kode Sub</th><th>Sumber dana</th><th>Pagu (Rp)</th><th>TA</th><th></th></tr></thead><tbody>';
+  pendingImport.forEach((x,i)=>{
+   h+='<tr><td><input value="'+esc(x.account||'')+'" oninput="pendingImport['+i+'].account=this.value"></td>'
+    +'<td>'+esc(x.name||'')+'</td>'
+    +'<td>'+esc(x.activity||'')+'</td>'
+    +'<td>'+esc(x.activityCode||'')+'</td>'
+    +'<td><select onchange="pendingImport['+i+'].fund=this.value">'+['APBD','BOK'].map(f=>'<option '+(x.fund===f?'selected':'')+'>'+f+'</option>').join('')+'</select></td>'
+    +'<td><input type="number" value="'+(Number(x.budget)||0)+'" oninput="pendingImport['+i+'].budget=Number(this.value)||0"></td>'
+    +'<td>'+esc(x.year||'')+'</td>'
+    +'<td><button class="btn sm primary" onclick="rspjApply('+i+')">Pakai</button></td></tr>';
+  });
+  h+='</tbody></table></div>';
+ }
+ out.innerHTML=h;
+}
+function rspjApply(i){
+ const x=pendingImport[i];if(!x)return;
+ const d=D();
+ if(x.account)d.kodeRekening=x.account;
+ if(x.activityCode)d.subKegiatan=x.activityCode;
+ if(x.activity)d.subKegiatanUraian=x.activity;
+ if(x.fund)d.sumberDana=x.fund;
+ if(x.year)d.tahunAnggaran=x.year;
+ if(Number(x.budget)>0)d.nilaiKontrak=String(Number(x.budget));
+ const prog=rspjProgram($('ocrText')?.value||'');
+ if(prog)d.program=prog;
+ save();buildForms();recalc();renderChecklist();renderDashboard();syncQuick();
+ toast('Baris DPA diterapkan ke form Anggaran.');
+}
+async function readPdfRkaApp(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const inp=e.target;inp.disabled=true;
+ const out=$('dpaRuangResult');
+ try{
+  toast('Membaca PDF DPA...');
+  if(!window.pdfjsLib){
+   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,text='';
+  for(let n=1;n<=pdf.numPages;n++){
+   await new Promise(r=>setTimeout(r,0));
+   let pg=await pdf.getPage(n),c=await pg.getTextContent();
+   text+=pdfTextLines(c).join('\n')+'\n';
+  }
+  if(text.replace(/\s/g,'').length<40){
+   if(!window.Tesseract)await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract');
+   let worker=await Tesseract.createWorker('ind+eng');
+   for(let n=1;n<=pdf.numPages;n++){
+    await new Promise(r=>setTimeout(r,0));
+    let pg=await pdf.getPage(n),v=pg.getViewport({scale:1.6}),canvas=document.createElement('canvas');
+    canvas.width=v.width;canvas.height=v.height;
+    await pg.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;
+    text+=(await worker.recognize(canvas)).data.text+'\n';
+   }
+   await worker.terminate();
+  }
+  pendingImport=parseRkaRows(text.split(/\n/),'Dinas Kesehatan',detectPdfFund(text)||'APBD','',(text.match(/Tahun Anggaran\s*(\d{4})/i)||[])[1]||'');
+  try{pendingItems=parseRkaItems(text.split(/\n/))}catch(err){pendingItems={}}
+  const jm=[...text.matchAll(/Jumlah\s*:\s*Rp\.?\s*([\d.,]+)/gi)];
+  rkaDocTotal=jm.length?moneyValue(jm[jm.length-1][1]):0;
+  out.innerHTML='<textarea id="ocrText" rows="10" class="hidden">'+esc(text.slice(0,120000))+'</textarea>';
+  rspjRender(file.name);
+  toast('DPA terbaca. Klik Pakai pada baris yang benar.');
+ }catch(err){
+  console.error('Impor PDF gagal',err);
+  out.innerHTML='<p class="note">Impor gagal: pembaca PDF tidak termuat atau berkas tidak terbaca. Periksa koneksi internet lalu coba kembali.</p>';
+ }finally{inp.disabled=false;e.target.value=''}
+}
+
 /* ================= INIT ================= */
 const _saveBase=save;
 save=function(){_saveBase();if($('saveInfo'))$('saveInfo').textContent='Tersimpan otomatis - '+new Date().toLocaleTimeString('id-ID')};
