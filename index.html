@@ -1065,6 +1065,20 @@ function parseDpaText(text,fname){
   else if(!out._progFound){out.program=('PROGRAM '+stripLabel(c.name,'Program')).trim();out._progFound=true}
  });
  delete out._progFound;
+ /* PROGRAM: ambil baris penuh dari PDF yang memuat tulisan PROGRAM (persis seperti di DPA) */
+ const progIdx=lines.findIndex(l=>/\bPROGRAM\b/i.test(l));
+ if(progIdx>=0){
+  let progLine=lines[progIdx].trim();
+  for(let j=progIdx+1;j<Math.min(lines.length,progIdx+3);j++){
+   const nx=lines[j].trim();
+   if(/^(1\.02\.02|KEGIATAN|SUB\s*KEGIATAN|Kode|Jumlah|Pagu|Total|Sumber|DPPA|RKA|Tanggal)/i.test(nx))break;
+   if(/^[A-Z][A-Z\s\-\/]{2,}$/.test(nx)&&nx.length>2){progLine+=' '+nx;continue}
+   break;
+  }
+  progLine=progLine.replace(/^\d+(?:\.\d+){1,7}\s+/,'').trim();
+  const pm=progLine.match(/PROGRAM\b.*$/i);
+  if(pm)out.program=pm[0].trim().replace(/\s+/g,' ');
+ }
  /* ambil uraian sub kegiatan langsung dari teks PDF bila belum terisi */
  if(!out.subKegiatanUraian){
   const m=flat.match(/sub\s*kegiatan\s*[:.\-]?\s*\d+(?:\.\d+){1,7}\s+([A-Za-z][^0-9]{2,150}?)(?=\s+(?:\d+(?:\.\d+){1,7}\s+|$)|$)/i);
